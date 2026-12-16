@@ -16,15 +16,6 @@ main{max-width:860px;margin:0 auto;padding:16px}
 #ara:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,168,.15)}
 #durum{color:var(--muted);font-size:14px;margin:10px 2px}
 .kart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
-.kart-ust{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.gtip{font-family:ui-monospace,Consolas,monospace;font-weight:600;background:#eef4fb;color:var(--accent);padding:4px 8px;border-radius:6px}
-.etiket{font-size:12px;color:var(--muted);background:#f0f1f3;padding:3px 8px;border-radius:999px}
-.tanim{font-size:17px;font-weight:600;margin:6px 0 10px;line-height:1.4}
-.yol{font-size:13px;color:var(--muted);line-height:1.5}
-.birim{font-size:13px;margin-top:8px}
-button#daha{display:block;margin:16px auto;padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
-button#daha[hidden]{display:none}
-.hata{background:#fdecec;color:#8a1c1c;padding:12px;border-radius:8px}
 .bolum-etiketi{font-size:12px;color:var(--muted);margin-bottom:8px}
 .hiyerarsi{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-bottom:12px}
 .seviye{display:flex;flex-direction:column;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:110px}
@@ -35,6 +26,12 @@ button#daha[hidden]{display:none}
 .gtip-satir{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .gtip-etiket{font-size:12px;color:var(--muted)}
 .gtip-buyuk{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:700;color:var(--text)}
+.tanim{font-size:17px;font-weight:600;margin:6px 0 10px;line-height:1.4}
+.yol{font-size:13px;color:var(--muted);line-height:1.5}
+.birim{font-size:13px;margin-top:8px}
+button#daha{display:block;margin:16px auto;padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+button#daha[hidden]{display:none}
+.hata{background:#fdecec;color:#8a1c1c;padding:12px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -62,14 +59,14 @@ const sonucEl = document.getElementById("sonuclar");
 const dahaEl = document.getElementById("daha");
 const aramaEl = document.getElementById("ara");
 
-function kodNormal(s) {
-  return (s || "").replace(/\./g, "");
-}
-
 const TR_HARITA = {
   "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u",
   "â": "a", "î": "i", "û": "u"
 };
+
+function kodNormal(s) {
+  return (s || "").replace(/\./g, "");
+}
 
 function ayikla(s) {
   return (s || "")
@@ -78,6 +75,7 @@ function ayikla(s) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
 function el(tag, cls, metin) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -114,7 +112,6 @@ function ara(q) {
     if (uyar) sonuc.push(k);
   }
 
-  // Kod gibi yazıldıysa, kodu tam eşleşen kayıtları başa al
   const kodSorgu = kodNormal(sorgu);
   if (/^\d/.test(kodSorgu)) {
     sonuc.sort((a, b) => {
@@ -129,29 +126,12 @@ function ara(q) {
 function hiyerarsiBloklari(k) {
   const r = kodNormal(k.gtip);
   const fasil = k.fasil || r.slice(0, 2);
-  const bolum = bolumMap[fasil];
 
   return [
-    {
-      etiket: "Fasıl",
-      deger: fasil,
-      alt: k.fasil_adi || "",
-    },
-    {
-      etiket: "Pozisyon",
-      deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`,
-      alt: "4 hane",
-    },
-    {
-      etiket: "Armonize Sistem",
-      deger: `${r.slice(0, 4)}.${r.slice(4, 6)}`,
-      alt: "6 hane",
-    },
-    {
-      etiket: "AB Kombine",
-      deger: `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`,
-      alt: "8 hane",
-    },
+    { etiket: "Fasıl", deger: fasil, alt: k.fasil_adi || "" },
+    { etiket: "Pozisyon", deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`, alt: "4 hane" },
+    { etiket: "Armonize Sistem", deger: `${r.slice(0, 4)}.${r.slice(4, 6)}`, alt: "6 hane" },
+    { etiket: "AB Kombine", deger: `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`, alt: "8 hane" }
   ];
 }
 
@@ -166,7 +146,6 @@ function kartOlustur(k) {
   const hiyerarsi = el("div", "hiyerarsi");
   hiyerarsiBloklari(k).forEach((s, i) => {
     if (i > 0) hiyerarsi.appendChild(el("span", "ok", "›"));
-
     const seviye = el("div", "seviye");
     seviye.appendChild(el("span", "s-etiket", s.etiket));
     seviye.appendChild(el("span", "s-deger", s.deger));
@@ -193,24 +172,6 @@ function kartOlustur(k) {
     kart.appendChild(el("div", "birim", "Ölçü birimi: " + k.olcu_birimi));
   }
 
-  return kart;
-}
-  const b = bolumMap[k.fasil];
-  if (b) ust.appendChild(el("span", "etiket", `Bölüm ${b.no} · ${b.ad}`));
-  kart.appendChild(ust);
-
-  kart.appendChild(el("div", "tanim", k.metin || "(Tanım yok)"));
-
-  const yol = (k.ust_grup || [])
-    .map(d => [d.kod, d.metin].filter(Boolean).join(" "))
-    .filter(Boolean);
-  if (yol.length) {
-    kart.appendChild(el("div", "yol", "Üst başlıklar: " + yol.join(" › ")));
-  }
-
-  if (k.olcu_birimi) {
-    kart.appendChild(el("div", "birim", "Ölçü birimi: " + k.olcu_birimi));
-  }
   return kart;
 }
 
