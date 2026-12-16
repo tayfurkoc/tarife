@@ -1,0 +1,231 @@
+[
+  {
+    "bolum_no": "I",
+    "ad": "Canlı Hayvanlar; Hayvansal Ürünler",
+    "fasiller": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05"
+    ]
+  },
+  {
+    "bolum_no": "II",
+    "ad": "Bitkisel Ürünler",
+    "fasiller": [
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ]
+  },
+  {
+    "bolum_no": "III",
+    "ad": "Hayvansal, Bitkisel veya Mikrobiyal Katı ve Sıvı Yağlar ve Bunların Parçalanma Ürünleri",
+    "fasiller": [
+      "15"
+    ]
+  },
+  {
+    "bolum_no": "IV",
+    "ad": "Gıda Sanayii Müstahzarları; Meşrubat, Alkollü İçkiler ve Sirke; Tütün ve Nikotin Ürünleri",
+    "fasiller": [
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ]
+  },
+  {
+    "bolum_no": "V",
+    "ad": "Mineral Maddeler",
+    "fasiller": [
+      "25",
+      "26",
+      "27"
+    ]
+  },
+  {
+    "bolum_no": "VI",
+    "ad": "Kimya Sanayii ve Buna Bağlı Sanayii Ürünleri",
+    "fasiller": [
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38"
+    ]
+  },
+  {
+    "bolum_no": "VII",
+    "ad": "Plastikler ve Mamulleri; Kauçuk ve Mamulleri",
+    "fasiller": [
+      "39",
+      "40"
+    ]
+  },
+  {
+    "bolum_no": "VIII",
+    "ad": "Ham Postlar ve Deriler, Köseleler, Kürkler ve Bunlardan Mamul Eşya",
+    "fasiller": [
+      "41",
+      "42",
+      "43"
+    ]
+  },
+  {
+    "bolum_no": "IX",
+    "ad": "Ağaç ve Ahşap Eşya; Odun Kömürü; Mantar ve Örülmeye Elverişli Maddeler",
+    "fasiller": [
+      "44",
+      "45",
+      "46"
+    ]
+  },
+  {
+    "bolum_no": "X",
+    "ad": "Odun veya Diğer Lifli Selülozik Maddelerin Hamurları; Kağıt, Karton ve Mamulleri",
+    "fasiller": [
+      "47",
+      "48",
+      "49"
+    ]
+  },
+  {
+    "bolum_no": "XI",
+    "ad": "Dokumaya Elverişli Maddeler ve Bunlardan Mamul Eşya",
+    "fasiller": [
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "63"
+    ]
+  },
+  {
+    "bolum_no": "XII",
+    "ad": "Ayakkabılar, Başlıklar, Şemsiyeler, Bastonlar, Hazırlanmış Tüyler ve Yapma Çiçekler",
+    "fasiller": [
+      "64",
+      "65",
+      "66",
+      "67"
+    ]
+  },
+  {
+    "bolum_no": "XIII",
+    "ad": "Taş, Alçı, Çimento, Amyant, Mika veya Benzeri Maddelerden Eşya; Seramik ve Cam",
+    "fasiller": [
+      "68",
+      "69",
+      "70"
+    ]
+  },
+  {
+    "bolum_no": "XIV",
+    "ad": "Tabii İnciler, Kıymetli Taşlar ve Metaller, Mücevherci Eşyası ve Metal Paralar",
+    "fasiller": [
+      "71"
+    ]
+  },
+  {
+    "bolum_no": "XV",
+    "ad": "Adi Metaller ve Adi Metallerden Eşya",
+    "fasiller": [
+      "72",
+      "73",
+      "74",
+      "75",
+      "76",
+      "78",
+      "79",
+      "80",
+      "81",
+      "82",
+      "83"
+    ]
+  },
+  {
+    "bolum_no": "XVI",
+    "ad": "Makineler ve Mekanik Cihazlar; Elektrik Malzemeleri ve Elektronik Cihazlar",
+    "fasiller": [
+      "84",
+      "85"
+    ]
+  },
+  {
+    "bolum_no": "XVII",
+    "ad": "Nakil Vasıtaları",
+    "fasiller": [
+      "86",
+      "87",
+      "88",
+      "89"
+    ]
+  },
+  {
+    "bolum_no": "XVIII",
+    "ad": "Optik, Ölçü, Kontrol, Tıbbi Cihazlar; Saatçi Eşyası ve Müzik Aletleri",
+    "fasiller": [
+      "90",
+      "91",
+      "92"
+    ]
+  },
+  {
+    "bolum_no": "XIX",
+    "ad": "Silahlar ve Mühimmat",
+    "fasiller": [
+      "93"
+    ]
+  },
+  {
+    "bolum_no": "XX",
+    "ad": "Muhtelif Mamul Eşya",
+    "fasiller": [
+      "94",
+      "95",
+      "96"
+    ]
+  },
+  {
+    "bolum_no": "XXI",
+    "ad": "Sanat Eserleri, Koleksiyon Eşyası ve Antikalar",
+    "fasiller": [
+      "97"
+    ]
+  },
+  {
+    "bolum_no": "Ulusal",
+    "ad": "Ulusal Fasıl",
+    "fasiller": [
+      "99"
+    ]
+  }
+]

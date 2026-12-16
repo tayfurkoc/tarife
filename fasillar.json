@@ -1,0 +1,487 @@
+[
+  {
+    "fasil": "01",
+    "ad": "Canlı hayvanlar",
+    "bolum_no": "I"
+  },
+  {
+    "fasil": "02",
+    "ad": "Etler ve yenilen sakatat",
+    "bolum_no": "I"
+  },
+  {
+    "fasil": "03",
+    "ad": "Balıklar ve kabuklu hayvanlar, yumuşakçalar ve suda yaşayan diğer omurgasız hayvanlar",
+    "bolum_no": "I"
+  },
+  {
+    "fasil": "04",
+    "ad": "Süt ürünleri; kuş ve kümes hayvanlarının yumurtaları; tabii bal; tarifenin başka yerinde belirtilmeyen veya yer almayan yenilebilir hayvansal menşeli ürünler",
+    "bolum_no": "I"
+  },
+  {
+    "fasil": "05",
+    "ad": "Tarifenin başka yerinde belirtilmeyen veya yer almayan hayvansal menşeli ürünler",
+    "bolum_no": "I"
+  },
+  {
+    "fasil": "06",
+    "ad": "Canlı ağaçlar ve diğer bitkiler; çiçek soğanları, kökler ve benzerleri; kesme çiçekler ve süs yaprakları",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "07",
+    "ad": "Yenilen sebzeler ve bazı kök ve yumrular",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "08",
+    "ad": "Yenilen meyveler ve yenilen sert kabuklu meyveler; turunçgillerin veya kavun ve karpuzların kabukları",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "09",
+    "ad": "Kahve, çay, paraguay çayı ve baharat",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "10",
+    "ad": "Hububat",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "11",
+    "ad": "Değirmencilik ürünleri; malt; nişasta; inülin; buğday gluteni",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "12",
+    "ad": "Yağlı tohum ve meyveler; muhtelif tane, tohum ve meyveler; sanayide veya tıpta kullanılan bitkiler; saman ve kaba yem",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "13",
+    "ad": "Lak; sakız, reçine ve diğer bitkisel özsu ve hülasalar",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "14",
+    "ad": "Örülmeye elverişli bitkisel maddeler; tarifenin başka yerinde belirtilmeyen veya yer almayan bitkisel ürünler",
+    "bolum_no": "II"
+  },
+  {
+    "fasil": "15",
+    "ad": "Hayvansal, bitkisel veya mikrobiyal katı ve sıvı yağlar ve bunların parçalanma ürünleri; hazır yemeklik katı yağlar; hayvansal veya bitkisel mumlar",
+    "bolum_no": "III"
+  },
+  {
+    "fasil": "16",
+    "ad": "Et, balık, kabuklu hayvanlar, yumuşakçalar, diğer su omurgasızları veya böceklerin müstahzarları",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "17",
+    "ad": "Şeker ve şeker mamulleri",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "18",
+    "ad": "Kakao ve kakao müstahzarları",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "19",
+    "ad": "Hububat, un, nişasta veya süt müstahzarları; pastacılık ürünleri",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "20",
+    "ad": "Sebzeler, meyveler, sert kabuklu meyveler ve bitkilerin diğer kısımlarından elde edilen müstahzarlar",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "21",
+    "ad": "Yenilen çeşitli gıda müstahzarları",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "22",
+    "ad": "Meşrubat, alkollü içkiler ve sirke",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "23",
+    "ad": "Gıda sanayiinin kalıntı ve döküntüleri; hayvanlar için hazırlanmış kaba yemler",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "24",
+    "ad": "Tütün ve tütün yerine geçen işlenmiş maddeler; nikotin içersin içermesin yanma olmadan solunan ürünler; insan vücuduna nikotin almak için kullanılan nikotin içeren diğer ürünler",
+    "bolum_no": "IV"
+  },
+  {
+    "fasil": "25",
+    "ad": "Tuz; kükürt; topraklar ve taşlar; alçılar, kireçler ve çimento",
+    "bolum_no": "V"
+  },
+  {
+    "fasil": "26",
+    "ad": "Metal cevherleri, cüruf ve kül",
+    "bolum_no": "V"
+  },
+  {
+    "fasil": "27",
+    "ad": "Mineral yakıtlar, mineral yağlar ve bunların damıtılmasından elde edilen ürünler; bitümenli maddeler; mineral mumlar",
+    "bolum_no": "V"
+  },
+  {
+    "fasil": "28",
+    "ad": "İnorganik kimyasallar; kıymetli metallerin, radyoaktif elementlerin, nadir toprak metallerinin ve izotoplarının organik veya inorganik bileşikleri",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "29",
+    "ad": "Organik kimyasallar",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "30",
+    "ad": "Eczacılık ürünleri",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "31",
+    "ad": "Gübreler",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "32",
+    "ad": "Debagatte veya boyacılıkta kullanılan hülasalar; tanenler ve türevleri; boyalar, pigmentler ve diğer boyayıcı maddeler; müstahzar boyalar ve vernikler; cam macunu ve diğer macunlar; mürekkepler",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "33",
+    "ad": "Uçucu yağlar ve rezinoitler; parfümeri, kozmetik veya tuvalet müstahzarları",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "34",
+    "ad": "Sabunlar, yüzey-aktif organik maddeler, yıkama müstahzarları, yağlama müstahzarları, suni mumlar, müstahzar mumlar, temizleme veya bakım müstahzarları, ışık ve benzeri mamuller, model yapmaya mahsus patlar, \"dişçi mumları\" ve alçı esaslı dişçilik müstahzarları",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "35",
+    "ad": "Albüminoid maddeler; değişikliğe uğramış nişasta esaslı ürünler; tutkallar; enzimler",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "36",
+    "ad": "Barut ve patlayıcı maddeler; pirotekni mamulleri; kibritler; piroforik alaşımlar; ateş alıcı maddeler",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "37",
+    "ad": "Fotoğrafçılıkta veya sinemacılıkta kullanılan eşya",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "38",
+    "ad": "Muhtelif kimyasal maddeler",
+    "bolum_no": "VI"
+  },
+  {
+    "fasil": "39",
+    "ad": "Plastikler ve mamulleri",
+    "bolum_no": "VII"
+  },
+  {
+    "fasil": "40",
+    "ad": "Kauçuk ve mamulleri",
+    "bolum_no": "VII"
+  },
+  {
+    "fasil": "41",
+    "ad": "Ham postlar ve deriler (kürkler hariç) ve köseleler",
+    "bolum_no": "VIII"
+  },
+  {
+    "fasil": "42",
+    "ad": "Deri eşya; saraciye eşyası ve eyer ve koşum takımları; seyahat eşyası, el çantaları ve benzeri mahfazalar; hayvan bağırsağından mamul eşya (ipek böceği bağırsağı hariç)",
+    "bolum_no": "VIII"
+  },
+  {
+    "fasil": "43",
+    "ad": "Kürkler ve taklit kürkler; bunların mamulleri",
+    "bolum_no": "VIII"
+  },
+  {
+    "fasil": "44",
+    "ad": "Ağaç ve ahşap eşya; odun kömürü",
+    "bolum_no": "IX"
+  },
+  {
+    "fasil": "45",
+    "ad": "Mantar ve mantardan eşya",
+    "bolum_no": "IX"
+  },
+  {
+    "fasil": "46",
+    "ad": "Hasırdan, sazdan veya örülmeye elverişli diğer maddelerden mamuller; sepetçi ve hasırcı eşyası",
+    "bolum_no": "IX"
+  },
+  {
+    "fasil": "47",
+    "ad": "Odun veya diğer lifli selülozik maddelerin hamurları; geri kazanım için kağıt veya karton (döküntü, kırpıntı ve hurdalar)",
+    "bolum_no": "X"
+  },
+  {
+    "fasil": "48",
+    "ad": "Kağıt ve karton; kağıt hamurundan, kağıttan veya kartondan eşya",
+    "bolum_no": "X"
+  },
+  {
+    "fasil": "49",
+    "ad": "Basılı kitaplar, gazeteler, resimler ve baskı sanayiinin diğer mamulleri; el ve makine yazısı metinler ve planlar",
+    "bolum_no": "X"
+  },
+  {
+    "fasil": "50",
+    "ad": "İpek",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "51",
+    "ad": "Yapağı ve yün, ince veya kaba hayvan kılı; at kılından iplik ve dokunmuş mensucat",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "52",
+    "ad": "Pamuk",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "53",
+    "ad": "Dokumaya elverişli diğer bitkisel lifler; kağıt ipliği ve kağıt ipliğinden dokunmuş mensucat",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "54",
+    "ad": "Sentetik ve suni filamentler, şeritler ve benzeri sentetik ve suni dokumaya elverişli maddeler",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "55",
+    "ad": "Sentetik ve suni devamsız lifler",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "56",
+    "ad": "Vatka, keçe ve dokunmamış mensucat; özel iplikler; sicim, kordon, ip, halat ve bunlardan mamul eşya",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "57",
+    "ad": "Halılar ve diğer dokumaya elverişli maddelerden yer kaplamaları",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "58",
+    "ad": "Özel dokunmuş mensucat; tufte edilmiş dokumaya elverişli mensucat; dantela; duvar halıları; şeritçi ve kaytancı eşyası; işlemeler",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "59",
+    "ad": "Emdirilmiş, sıvanmış, kaplanmış veya lamine edilmiş dokumaya elverişli maddelerden mensucat; dokumaya elverişli maddelerden teknik eşya",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "60",
+    "ad": "Örme veya kroşe eşya",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "61",
+    "ad": "Örme veya kroşe giyim eşyası ve aksesuarı",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "62",
+    "ad": "Örülmemiş veya kroşe olmayan giyim eşyası ve aksesuarı",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "63",
+    "ad": "Dokumaya elverişli maddelerden diğer hazır eşya; takımlar; kullanılmış giyim eşyası ve dokumaya elverişli maddelerden kullanılmış eşya; paçavralar",
+    "bolum_no": "XI"
+  },
+  {
+    "fasil": "64",
+    "ad": "Ayakkabılar, getrler, tozluklar ve benzeri eşya; bunların aksamı",
+    "bolum_no": "XII"
+  },
+  {
+    "fasil": "65",
+    "ad": "Başlıklar ve aksamı",
+    "bolum_no": "XII"
+  },
+  {
+    "fasil": "66",
+    "ad": "Şemsiyeler, güneş şemsiyeleri, bastonlar, iskemle bastonlar, kamçılar, kırbaçlar ve bunların aksamı",
+    "bolum_no": "XII"
+  },
+  {
+    "fasil": "67",
+    "ad": "Hazırlanmış ince ve kalın kuş tüyleri ve bunlardan eşya; yapma çiçekler; insan saçından eşya",
+    "bolum_no": "XII"
+  },
+  {
+    "fasil": "68",
+    "ad": "Taş, alçı, çimento, amyant, mika veya benzeri maddelerden eşya",
+    "bolum_no": "XIII"
+  },
+  {
+    "fasil": "69",
+    "ad": "Seramik mamulleri",
+    "bolum_no": "XIII"
+  },
+  {
+    "fasil": "70",
+    "ad": "Cam ve cam eşya",
+    "bolum_no": "XIII"
+  },
+  {
+    "fasil": "71",
+    "ad": "Tabii inciler veya kültür incileri, kıymetli veya yarı kıymetli taşlar, kıymetli metaller, kıymetli metallerle kaplama metaller ve bunlardan mamul eşya; taklit mücevherci eşyası; metal paralar",
+    "bolum_no": "XIV"
+  },
+  {
+    "fasil": "72",
+    "ad": "Demir ve çelik",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "73",
+    "ad": "Demir veya çelikten eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "74",
+    "ad": "Bakır ve bakırdan eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "75",
+    "ad": "Nikel ve nikelden eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "76",
+    "ad": "Alüminyum ve alüminyumdan eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "78",
+    "ad": "Kurşun ve kurşundan eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "79",
+    "ad": "Çinko ve çinkodan eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "80",
+    "ad": "Kalay ve kalaydan eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "81",
+    "ad": "Diğer adi metaller; sermetler; bunlardan eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "82",
+    "ad": "Adi metallerden aletler, bıçakçı eşyası ve sofra takımları; adi metallerden bunların aksam ve parçaları",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "83",
+    "ad": "Adi metallerden çeşitli eşya",
+    "bolum_no": "XV"
+  },
+  {
+    "fasil": "84",
+    "ad": "Nükleer reaktörler, kazanlar, makineler, mekanik cihazlar ve aletler; bunların aksam ve parçaları",
+    "bolum_no": "XVI"
+  },
+  {
+    "fasil": "85",
+    "ad": "Elektrikli makine ve cihazlar ve bunların aksam ve parçaları; ses kaydetmeye ve kaydedilen sesi tekrar vermeye mahsus cihazlar, televizyon görüntü ve seslerini kaydetmeye ve kaydedilen görüntü ve sesleri tekrar vermeye mahsus cihazlar ve bunların aksam, parça ve aksesuarı",
+    "bolum_no": "XVI"
+  },
+  {
+    "fasil": "86",
+    "ad": "Demiryolu ve benzeri hatlara ait taşıtlar ve malzemeler ve bunların aksam ve parçaları; her türlü mekanik (elektromekanik olanlar dahil) trafik sinyalizasyon cihazları",
+    "bolum_no": "XVII"
+  },
+  {
+    "fasil": "87",
+    "ad": "Kara nakil vasıtaları (demiryolu veya tramvay taşıtları hariç) ve bunların aksam, parça ve aksesuarları",
+    "bolum_no": "XVII"
+  },
+  {
+    "fasil": "88",
+    "ad": "Hava taşıtları, uzay taşıtları ve bunların aksam ve parçaları",
+    "bolum_no": "XVII"
+  },
+  {
+    "fasil": "89",
+    "ad": "Gemiler ve suda yüzen taşıt ve araçlar",
+    "bolum_no": "XVII"
+  },
+  {
+    "fasil": "90",
+    "ad": "Optik alet ve cihazlar, fotoğraf, sinema, ölçü, kontrol, ayar alet ve cihazları, tıbbi veya cerrahi alet ve cihazlar; bunların aksam, parça ve aksesuarı",
+    "bolum_no": "XVIII"
+  },
+  {
+    "fasil": "91",
+    "ad": "Saatler ve bunların aksam ve parçaları",
+    "bolum_no": "XVIII"
+  },
+  {
+    "fasil": "92",
+    "ad": "Müzik aletleri; bunların aksam, parça ve aksesuarı",
+    "bolum_no": "XVIII"
+  },
+  {
+    "fasil": "93",
+    "ad": "Silahlar ve mühimmat; bunların aksam, parça ve aksesuarı",
+    "bolum_no": "XIX"
+  },
+  {
+    "fasil": "94",
+    "ad": "Mobilyalar, yatak takımları, şilteler, şilte destekleri, yastıklar ve benzeri doldurulmuş mefruşat; tarifenin başka yerinde belirtilmeyen veya yer almayan aydınlatma cihazları; reklam lambaları, ışıklı tabelalar, ışıklı isim plakaları ve benzerleri; prefabrik yapılar",
+    "bolum_no": "XX"
+  },
+  {
+    "fasil": "95",
+    "ad": "Oyuncaklar, oyun ve spor malzemeleri; bunların aksam, parça ve aksesuarı",
+    "bolum_no": "XX"
+  },
+  {
+    "fasil": "96",
+    "ad": "Çeşitli mamul eşya",
+    "bolum_no": "XX"
+  },
+  {
+    "fasil": "97",
+    "ad": "Sanat eserleri, koleksiyon eşyası ve antikalar",
+    "bolum_no": "XXI"
+  },
+  {
+    "fasil": "99",
+    "ad": "Kişisel eşyalar, deniz ve hava taşıtlarına verilen kumanya ve malzeme (yakıtlar hariç)",
+    "bolum_no": "Ulusal"
+  }
+]

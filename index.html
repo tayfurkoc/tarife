@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTİP Arama</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1d2330;--muted:#6b7280;--accent:#1f5fa8;--line:#e2e5ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--accent);color:#fff;padding:20px 16px}
+header h1{margin:0 0 4px;font-size:22px}
+header p{margin:0;font-size:14px;opacity:.9}
+main{max-width:860px;margin:0 auto;padding:16px}
+#ara{width:100%;padding:14px 16px;font-size:17px;border:1px solid var(--line);border-radius:10px;outline:none;background:#fff}
+#ara:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,168,.15)}
+#durum{color:var(--muted);font-size:14px;margin:10px 2px}
+.kart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.kart-ust{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.gtip{font-family:ui-monospace,Consolas,monospace;font-weight:600;background:#eef4fb;color:var(--accent);padding:4px 8px;border-radius:6px}
+.etiket{font-size:12px;color:var(--muted);background:#f0f1f3;padding:3px 8px;border-radius:999px}
+.tanim{font-size:17px;font-weight:600;margin:6px 0 10px;line-height:1.4}
+.yol{font-size:13px;color:var(--muted);line-height:1.5}
+.birim{font-size:13px;margin-top:8px}
+button#daha{display:block;margin:16px auto;padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+button#daha[hidden]{display:none}
+.hata{background:#fdecec;color:#8a1c1c;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>GTİP Arama</h1>
+  <p>GTİP kodu, eşya adı ya da üst başlık yazarak arama yapın.</p>
+</header>
+<main>
+  <input id="ara" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
+  <div id="durum"></div>
+  <div id="sonuclar"></div>
+  <button id="daha" hidden>Daha fazla göster</button>
+</main>
+
+<script>
+const SAYFA = 50;
+let veri = [];
+let bolumMap = {};
+let filtreli = [];
+let gosterilen = 0;
+let zamanlayici;
+
+const durumEl = document.getElementById("durum");
+const sonucEl = document.getElementById("sonuclar");
+const dahaEl = document.getElementById("daha");
+const aramaEl = document.getElementById("ara");
+
+function kodNormal(s) {
+  return (s || "").replace(/\./g, "");
+}
+
+function ayikla(s) {
+  return (s || "").toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim();
+}
+
+function el(tag, cls, metin) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (metin !== undefined) e.textContent = metin;
+  return e;
+}
+
+function indeksle(k) {
+  const yol = (k.ust_grup || [])
+    .map(d => `${d.kod || ""} ${d.metin || ""}`)
+    .join(" ");
+  const bolum = bolumMap[k.fasil] ? bolumMap[k.fasil].ad : "";
+  const metin = [
+    k.gtip, kodNormal(k.gtip), k.pozisyon, k.metin,
+    k.fasil_adi, bolum, yol, kodNormal(yol), k.olcu_birimi
+  ].join(" ");
+  k._ara = ayikla(metin);
+}
+
+function ara(q) {
+  const sorgu = ayikla(q);
+  if (!sorgu) return [];
+  const parcalar = sorgu.split(" ").filter(Boolean);
+  const sonuc = [];
+
+  for (const k of veri) {
+    let uyar = true;
+    for (const p of parcalar) {
+      if (!k._ara.includes(p) && !k._ara.includes(kodNormal(p))) {
+        uyar = false;
+        break;
+      }
+    }
+    if (uyar) sonuc.push(k);
+  }
+
+  // Kod gibi yazıldıysa, kodu tam eşleşen kayıtları başa al
+  const kodSorgu = kodNormal(sorgu);
+  if (/^\d/.test(kodSorgu)) {
+    sonuc.sort((a, b) => {
+      const ea = kodNormal(a.gtip).startsWith(kodSorgu) ? 0 : 1;
+      const eb = kodNormal(b.gtip).startsWith(kodSorgu) ? 0 : 1;
+      return ea - eb;
+    });
+  }
+  return sonuc;
+}
+
+function kartOlustur(k) {
+  const kart = el("article", "kart");
+
+  const ust = el("div", "kart-ust");
+  ust.appendChild(el("span", "gtip", k.gtip));
+  if (k.pozisyon) ust.appendChild(el("span", "etiket", "Pozisyon " + k.pozisyon));
+  if (k.fasil) {
+    const fasilAd = k.fasil_adi ? " · " + k.fasil_adi : "";
+    ust.appendChild(el("span", "etiket", `Fasıl ${k.fasil}${fasilAd}`));
+  }
+  const b = bolumMap[k.fasil];
+  if (b) ust.appendChild(el("span", "etiket", `Bölüm ${b.no} · ${b.ad}`));
+  kart.appendChild(ust);
+
+  kart.appendChild(el("div", "tanim", k.metin || "(Tanım yok)"));
+
+  const yol = (k.ust_grup || [])
+    .map(d => [d.kod, d.metin].filter(Boolean).join(" "))
+    .filter(Boolean);
+  if (yol.length) {
+    kart.appendChild(el("div", "yol", "Üst başlıklar: " + yol.join(" › ")));
+  }
+
+  if (k.olcu_birimi) {
+    kart.appendChild(el("div", "birim", "Ölçü birimi: " + k.olcu_birimi));
+  }
+  return kart;
+}
+
+function goster(sifirla) {
+  if (sifirla) {
+    sonucEl.textContent = "";
+    gosterilen = 0;
+  }
+  const dilim = filtreli.slice(gosterilen, gosterilen + SAYFA);
+  dilim.forEach(k => sonucEl.appendChild(kartOlustur(k)));
+  gosterilen += dilim.length;
+  dahaEl.hidden = gosterilen >= filtreli.length;
+}
+
+async function jsonAl(yol) {
+  const r = await fetch(yol);
+  if (!r.ok) throw new Error(yol);
+  return r.json();
+}
+
+async function baslat() {
+  durumEl.textContent = "Veriler yükleniyor…";
+  try {
+    const [kayitlar, bolumler] = await Promise.all([
+      jsonAl("gtip_birlesik_adli.json"),
+      jsonAl("bolumler.json")
+    ]);
+
+    for (const b of bolumler) {
+      for (const f of b.fasiller) {
+        bolumMap[f] = { no: b.bolum_no, ad: b.ad };
+      }
+    }
+
+    veri = kayitlar;
+    veri.forEach(indeksle);
+    durumEl.textContent =
+      `${veri.length.toLocaleString("tr-TR")} kayıt yüklendi. Aramak için yazmaya başlayın.`;
+  } catch (e) {
+    durumEl.textContent = "";
+    sonucEl.appendChild(el("div", "hata",
+      "Veri dosyaları yüklenemedi. Sayfayı bir web adresinden açtığınızdan ve " +
+      "gtip_birlesik_adli.json ile bolumler.json dosyalarının aynı klasörde olduğundan emin olun."));
+  }
+}
+
+aramaEl.addEventListener("input", e => {
+  clearTimeout(zamanlayici);
+  zamanlayici = setTimeout(() => {
+    if (!veri.length) return;
+    const q = e.target.value;
+
+    if (!ayikla(q)) {
+      filtreli = [];
+      sonucEl.textContent = "";
+      dahaEl.hidden = true;
+      durumEl.textContent =
+        `${veri.length.toLocaleString("tr-TR")} kayıt içinde arama yapın.`;
+      return;
+    }
+
+    filtreli = ara(q);
+    durumEl.textContent = filtreli.length
+      ? `${filtreli.length.toLocaleString("tr-TR")} sonuç bulundu.`
+      : "Sonuç bulunamadı. Yazımı kontrol edin ya da daha kısa bir ifade deneyin.";
+    goster(true);
+  }, 150);
+});
+
+dahaEl.addEventListener("click", () => goster(false));
+
+baslat();
+</script>
+</body>
+</html>
