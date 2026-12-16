@@ -123,16 +123,29 @@ function ara(q) {
   return sonuc;
 }
 
+function ustGrupNodu(k, hane) {
+  const onek = kodNormal(k.gtip).slice(0, hane);
+  return (k.ust_grup || []).find(d => d.kod && kodNormal(d.kod) === onek) || null;
+}
+
 function hiyerarsiBloklari(k) {
   const r = kodNormal(k.gtip);
-  const fasil = k.fasil || r.slice(0, 2);
-
-  return [
-    { etiket: "Fasıl", deger: fasil, alt: k.fasil_adi || "" },
-    { etiket: "Pozisyon", deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`, alt: "4 hane" },
-    { etiket: "Armonize Sistem", deger: `${r.slice(0, 4)}.${r.slice(4, 6)}`, alt: "6 hane" },
-    { etiket: "AB Kombine", deger: `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`, alt: "8 hane" }
+  const bloklar = [
+    { etiket: "Fasıl", deger: k.fasil || r.slice(0, 2), alt: k.fasil_adi || "" },
+    { etiket: "Pozisyon · 4 hane", deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`, alt: k.pozisyon_tanim || "" }
   ];
+
+  const ah = ustGrupNodu(k, 6);
+  if (ah && ah.metin) {
+    bloklar.push({
+      etiket: "Armonize Sistem · 6 hane",
+      deger: `${r.slice(0, 4)}.${r.slice(4, 6)}`,
+      alt: ah.metin,
+      dugum: ah
+    });
+  }
+
+  return bloklar;
 }
 
 function kartOlustur(k) {
