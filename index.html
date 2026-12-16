@@ -116,16 +116,75 @@ function ara(q) {
   return sonuc;
 }
 
+function hiyerarsiBloklari(k) {
+  const r = kodNormal(k.gtip);
+  const fasil = k.fasil || r.slice(0, 2);
+  const bolum = bolumMap[fasil];
+
+  return [
+    {
+      etiket: "Fasıl",
+      deger: fasil,
+      alt: k.fasil_adi || "",
+    },
+    {
+      etiket: "Pozisyon",
+      deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`,
+      alt: "4 hane",
+    },
+    {
+      etiket: "Armonize Sistem",
+      deger: `${r.slice(0, 4)}.${r.slice(4, 6)}`,
+      alt: "6 hane",
+    },
+    {
+      etiket: "AB Kombine",
+      deger: `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`,
+      alt: "8 hane",
+    },
+  ];
+}
+
 function kartOlustur(k) {
   const kart = el("article", "kart");
 
-  const ust = el("div", "kart-ust");
-  ust.appendChild(el("span", "gtip", k.gtip));
-  if (k.pozisyon) ust.appendChild(el("span", "etiket", "Pozisyon " + k.pozisyon));
-  if (k.fasil) {
-    const fasilAd = k.fasil_adi ? " · " + k.fasil_adi : "";
-    ust.appendChild(el("span", "etiket", `Fasıl ${k.fasil}${fasilAd}`));
+  const b = bolumMap[k.fasil];
+  if (b) {
+    kart.appendChild(el("div", "bolum-etiketi", `Bölüm ${b.no} · ${b.ad}`));
   }
+
+  const hiyerarsi = el("div", "hiyerarsi");
+  hiyerarsiBloklari(k).forEach((s, i) => {
+    if (i > 0) hiyerarsi.appendChild(el("span", "ok", "›"));
+
+    const seviye = el("div", "seviye");
+    seviye.appendChild(el("span", "s-etiket", s.etiket));
+    seviye.appendChild(el("span", "s-deger", s.deger));
+    if (s.alt) seviye.appendChild(el("span", "s-alt", s.alt));
+    hiyerarsi.appendChild(seviye);
+  });
+  kart.appendChild(hiyerarsi);
+
+  const gtipSatir = el("div", "gtip-satir");
+  gtipSatir.appendChild(el("span", "gtip-etiket", "GTİP"));
+  gtipSatir.appendChild(el("span", "gtip-buyuk", k.gtip));
+  kart.appendChild(gtipSatir);
+
+  kart.appendChild(el("div", "tanim", k.metin || "(Tanım yok)"));
+
+  const yol = (k.ust_grup || [])
+    .map(d => [d.kod, d.metin].filter(Boolean).join(" "))
+    .filter(Boolean);
+  if (yol.length) {
+    kart.appendChild(el("div", "yol", "Üst başlıklar: " + yol.join(" › ")));
+  }
+
+  if (k.olcu_birimi) {
+    kart.appendChild(el("div", "birim", "Ölçü birimi: " + k.olcu_birimi));
+  }
+
+  return kart;
+}
   const b = bolumMap[k.fasil];
   if (b) ust.appendChild(el("span", "etiket", `Bölüm ${b.no} · ${b.ad}`));
   kart.appendChild(ust);
