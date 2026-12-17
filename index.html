@@ -81,7 +81,6 @@ main{max-width:1200px;margin:0 auto;padding:16px}
     <input id="ara" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
     <select id="fasilSec"><option value="">Tüm fasıllar</option></select>
   </div>
-  <div class="chips" id="hizliAramalar"></div>
   <div id="durum"></div>
 
   <div class="duzen">
@@ -117,8 +116,6 @@ const TR_HARITA = {
   "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u",
   "â": "a", "î": "i", "û": "u"
 };
-
-const HIZLI = ["telefon", "at", "maymun", "damızlık", "sığır", "0106.11", "kahve"];
 
 function kodNormal(s) {
   return (s || "").replace(/\./g, "");
@@ -336,19 +333,6 @@ function aramaCalistir() {
   sonuclariGoster(true);
 }
 
-function hizliAramalarKur() {
-  const kap = document.getElementById("hizliAramalar");
-  HIZLI.forEach(metin => {
-    const b = el("button", "chip", metin);
-    b.type = "button";
-    b.addEventListener("click", () => {
-      aramaEl.value = metin;
-      aramaCalistir();
-    });
-    kap.appendChild(b);
-  });
-}
-
 function fasilSecenekleriKur() {
   const adlar = {};
   veri.forEach(k => {
@@ -428,7 +412,6 @@ document.addEventListener("keydown", e => {
 });
 
 temaEtiketi();
-hizliAramalarKur();
 baslat();
 </script>
 </body>
