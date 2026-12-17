@@ -156,6 +156,41 @@ function kartOlustur(k) {
     kart.appendChild(el("div", "bolum-etiketi", `Bölüm ${b.no} · ${b.ad}`));
   }
 
+  const bloklar = hiyerarsiBloklari(k);
+  const hiyerarsi = el("div", "hiyerarsi");
+  bloklar.forEach((s, i) => {
+    if (i > 0) hiyerarsi.appendChild(el("span", "ok", "›"));
+    const seviye = el("div", "seviye");
+    seviye.appendChild(el("span", "s-etiket", s.etiket));
+    seviye.appendChild(el("span", "s-deger", s.deger));
+    if (s.alt) seviye.appendChild(el("span", "s-alt", s.alt));
+    hiyerarsi.appendChild(seviye);
+  });
+  kart.appendChild(hiyerarsi);
+
+  const gtipSatir = el("div", "gtip-satir");
+  gtipSatir.appendChild(el("span", "gtip-etiket", "GTİP"));
+  gtipSatir.appendChild(el("span", "gtip-buyuk", k.gtip));
+  kart.appendChild(gtipSatir);
+
+  kart.appendChild(el("div", "tanim", k.metin || "(Tanım yok)"));
+
+  const kullanilan = new Set(bloklar.map(s => s.dugum).filter(Boolean));
+  const yol = (k.ust_grup || [])
+    .filter(d => !kullanilan.has(d))
+    .map(d => [d.kod, d.metin].filter(Boolean).join(" "))
+    .filter(Boolean);
+  if (yol.length) {
+    kart.appendChild(el("div", "yol", "Üst başlıklar: " + yol.join(" › ")));
+  }
+
+  if (k.olcu_birimi) {
+    kart.appendChild(el("div", "birim", "Ölçü birimi: " + k.olcu_birimi));
+  }
+
+  return kart;
+}
+
   const hiyerarsi = el("div", "hiyerarsi");
   hiyerarsiBloklari(k).forEach((s, i) => {
     if (i > 0) hiyerarsi.appendChild(el("span", "ok", "›"));
