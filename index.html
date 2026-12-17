@@ -325,6 +325,23 @@ function aramaCalistir() {
     return;
   }
 
+  if (ayikla(q)) {
+    // Arama metni varsa tüm kayıtlarda arar, fasıl seçimi sonucu sınırlamaz
+    filtreli = ara(q);
+    durumEl.textContent = filtreli.length
+      ? `${filtreli.length.toLocaleString("tr-TR")} sonuç bulundu.`
+      : "Sonuç bulunamadı. Yazımı kontrol edin ya da daha kısa bir ifade deneyin.";
+  } else {
+    // Arama metni boşsa seçilen faslın kayıtlarını gösterir
+    filtreli = veri.filter(k => k.fasil === fasil);
+    const fasilAdi = filtreli.length ? (filtreli[0].fasil_adi || "") : "";
+    durumEl.textContent =
+      `Fasıl ${fasil}${fasilAdi ? " · " + fasilAdi : ""}: ${filtreli.length.toLocaleString("tr-TR")} kayıt.`;
+  }
+
+  sonuclariGoster(true);
+}
+
   filtreli = ayikla(q) ? ara(q) : [...veri];
   if (fasil) filtreli = filtreli.filter(k => k.fasil === fasil);
 
