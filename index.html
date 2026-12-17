@@ -58,3 +58,378 @@ main{max-width:1200px;margin:0 auto;padding:16px}
 .detay-gtip{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:700;margin:6px 0 10px}
 .dugme{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;margin-left:6px}
 .ust-satir{font-size:14px;line-height:1.5;padding:3px 0;color:var(--text)}
+.bolum-kutu{font-size:13px;color:var(--muted);margin:8px 0}
+#daha{display:block;margin:16px auto;padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+#daha[hidden]{display:none}
+.hata{background:#fdecec;color:#8a1c1c;padding:12px;border-radius:8px}
+.dark .hata{background:#3a1f1f;color:#f5c2c2}
+</style>
+</head>
+<body>
+<header>
+  <div class="ust">
+    <div>
+      <h1>GTİP Arama</h1>
+      <p>GTİP kodu, eşya adı ya da üst başlık yazarak arama yapın.</p>
+    </div>
+    <button id="temaBtn" type="button">🌙 Karanlık</button>
+  </div>
+</header>
+
+<main>
+  <div class="arama-satir">
+    <input id="ara" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
+    <select id="fasilSec"><option value="">Tüm fasıllar</option></select>
+  </div>
+  <div class="chips" id="hizliAramalar"></div>
+  <div id="durum"></div>
+
+  <div class="duzen">
+    <div id="sonuclar"></div>
+    <aside id="detay" class="detay">
+      <button class="kapat" type="button" id="detayKapat">Kapat ✕</button>
+      <div id="detayIcerik" class="detay-bos">Ayrıntılarını görmek için bir kart seçin.</div>
+    </aside>
+  </div>
+
+  <button id="daha" hidden>Daha fazla göster</button>
+</main>
+
+<script>
+const SAYFA = 50;
+let veri = [];
+let bolumMap = {};
+let filtreli = [];
+let gosterilen = 0;
+let zamanlayici;
+let seciliKartEl = null;
+
+const durumEl = document.getElementById("durum");
+const sonucEl = document.getElementById("sonuclar");
+const dahaEl = document.getElementById("daha");
+const aramaEl = document.getElementById("ara");
+const fasilEl = document.getElementById("fasilSec");
+const detayEl = document.getElementById("detay");
+const detayIcerikEl = document.getElementById("detayIcerik");
+const temaBtn = document.getElementById("temaBtn");
+
+const TR_HARITA = {
+  "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u",
+  "â": "a", "î": "i", "û": "u"
+};
+
+const HIZLI = ["telefon", "at", "maymun", "damızlık", "sığır", "0106.11", "kahve"];
+
+function kodNormal(s) {
+  return (s || "").replace(/\./g, "");
+}
+
+function ayikla(s) {
+  return (s || "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[çğıöşüâîû]/g, c => TR_HARITA[c])
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function el(tag, cls, metin) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (metin !== undefined) e.textContent = metin;
+  return e;
+}
+
+function indeksle(k) {
+  const yol = (k.ust_grup || [])
+    .map(d => `${d.kod || ""} ${d.metin || ""}`)
+    .join(" ");
+  const bolum = bolumMap[k.fasil] ? bolumMap[k.fasil].ad : "";
+  const metin = [
+    k.gtip, kodNormal(k.gtip), k.pozisyon, k.metin, k.pozisyon_tanim,
+    k.fasil_adi, bolum, yol, kodNormal(yol), k.olcu_birimi
+  ].join(" ");
+  k._ara = ayikla(metin);
+}
+
+function ara(q) {
+  const sorgu = ayikla(q);
+  if (!sorgu) return [];
+  const parcalar = sorgu.split(" ").filter(Boolean);
+  const sonuc = [];
+
+  for (const k of veri) {
+    let uyar = true;
+    for (const p of parcalar) {
+      if (!k._ara.includes(p) && !k._ara.includes(kodNormal(p))) {
+        uyar = false;
+        break;
+      }
+    }
+    if (uyar) sonuc.push(k);
+  }
+
+  const kodSorgu = kodNormal(sorgu);
+  if (/^\d/.test(kodSorgu)) {
+    sonuc.sort((a, b) => {
+      const ea = kodNormal(a.gtip).startsWith(kodSorgu) ? 0 : 1;
+      const eb = kodNormal(b.gtip).startsWith(kodSorgu) ? 0 : 1;
+      return ea - eb;
+    });
+  }
+  return sonuc;
+}
+
+function ustGrupNodu(k, hane) {
+  const onek = kodNormal(k.gtip).slice(0, hane);
+  return (k.ust_grup || []).find(d => d.kod && kodNormal(d.kod) === onek) || null;
+}
+
+function hiyerarsiBloklari(k) {
+  const r = kodNormal(k.gtip);
+  const bloklar = [
+    { etiket: "Fasıl", deger: k.fasil || r.slice(0, 2), alt: k.fasil_adi || "" },
+    { etiket: "Pozisyon · 4 hane", deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`, alt: k.pozisyon_tanim || "" }
+  ];
+
+  const ah = ustGrupNodu(k, 6);
+  if (ah && ah.metin) {
+    bloklar.push({
+      etiket: "Armonize Sistem · 6 hane",
+      deger: `${r.slice(0, 4)}.${r.slice(4, 6)}`,
+      alt: ah.metin,
+      dugum: ah
+    });
+  }
+  return bloklar;
+}
+
+function hiyerarsiDoldur(kapsayici, bloklar) {
+  bloklar.forEach((s, i) => {
+    if (i > 0) kapsayici.appendChild(el("span", "ok", "›"));
+    const seviye = el("div", "seviye");
+    seviye.appendChild(el("span", "s-etiket", s.etiket));
+    seviye.appendChild(el("span", "s-deger", s.deger));
+    if (s.alt) seviye.appendChild(el("span", "s-alt", s.alt));
+    kapsayici.appendChild(seviye);
+  });
+}
+
+function kartOlustur(k) {
+  const kart = el("article", "kart");
+  kart.tabIndex = 0;
+
+  const b = bolumMap[k.fasil];
+  if (b) kart.appendChild(el("div", "bolum-etiketi", `Bölüm ${b.no} · ${b.ad}`));
+
+  const bloklar = hiyerarsiBloklari(k);
+  const hiyerarsi = el("div", "hiyerarsi");
+  hiyerarsiDoldur(hiyerarsi, bloklar);
+  kart.appendChild(hiyerarsi);
+
+  const gtipSatir = el("div", "gtip-satir");
+  gtipSatir.appendChild(el("span", "gtip-etiket", "GTİP"));
+  gtipSatir.appendChild(el("span", "gtip-buyuk", k.gtip));
+  kart.appendChild(gtipSatir);
+
+  kart.appendChild(el("div", "tanim", k.metin || "(Tanım yok)"));
+
+  const kullanilan = new Set(bloklar.map(s => s.dugum).filter(Boolean));
+  const yol = (k.ust_grup || [])
+    .filter(d => !kullanilan.has(d) && d.metin !== k.pozisyon_tanim)
+    .map(d => [d.kod, d.metin].filter(Boolean).join(" "))
+    .filter(Boolean);
+  if (yol.length) kart.appendChild(el("div", "yol", "Üst başlıklar: " + yol.join(" › ")));
+
+  if (k.olcu_birimi) kart.appendChild(el("div", "birim", "Ölçü birimi: " + k.olcu_birimi));
+
+  kart.addEventListener("click", () => detayAc(k, kart));
+  kart.addEventListener("keydown", e => {
+    if (e.key === "Enter") detayAc(k, kart);
+  });
+  return kart;
+}
+
+function detayAc(k, kartEl) {
+  if (seciliKartEl) seciliKartEl.classList.remove("secili");
+  seciliKartEl = kartEl;
+  kartEl.classList.add("secili");
+
+  detayIcerikEl.textContent = "";
+  detayIcerikEl.className = "";
+
+  const b = bolumMap[k.fasil];
+  if (b) detayIcerikEl.appendChild(el("div", "bolum-kutu", `Bölüm ${b.no} · ${b.ad}`));
+
+  detayIcerikEl.appendChild(el("h2", "", k.metin || "(Tanım yok)"));
+
+  const gtipSatir = el("div", "detay-gtip", k.gtip);
+  const kopyala = el("button", "dugme", "Kopyala");
+  kopyala.type = "button";
+  kopyala.addEventListener("click", () => {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(k.gtip).then(() => {
+      kopyala.textContent = "Kopyalandı";
+      setTimeout(() => (kopyala.textContent = "Kopyala"), 1500);
+    });
+  });
+  gtipSatir.appendChild(kopyala);
+  detayIcerikEl.appendChild(gtipSatir);
+
+  const hiyerarsi = el("div", "hiyerarsi");
+  hiyerarsiDoldur(hiyerarsi, hiyerarsiBloklari(k));
+  detayIcerikEl.appendChild(hiyerarsi);
+
+  if ((k.ust_grup || []).length) {
+    detayIcerikEl.appendChild(el("div", "s-etiket", "Üst başlık zinciri"));
+    k.ust_grup.forEach((d, i) => {
+      const satir = el("div", "ust-satir", [d.kod, d.metin].filter(Boolean).join(" "));
+      satir.style.paddingLeft = `${i * 14}px`;
+      detayIcerikEl.appendChild(satir);
+    });
+  }
+
+  if (k.olcu_birimi) {
+    detayIcerikEl.appendChild(el("div", "birim", "Ölçü birimi: " + k.olcu_birimi));
+  }
+
+  if (!window.matchMedia("(min-width:1024px)").matches) {
+    detayEl.classList.add("acik");
+    document.body.style.overflow = "hidden";
+  }
+}
+
+function detayKapat() {
+  detayEl.classList.remove("acik");
+  document.body.style.overflow = "";
+}
+
+function sonuclariGoster(sifirla) {
+  if (sifirla) {
+    sonucEl.textContent = "";
+    gosterilen = 0;
+    seciliKartEl = null;
+  }
+  const dilim = filtreli.slice(gosterilen, gosterilen + SAYFA);
+  dilim.forEach(k => sonucEl.appendChild(kartOlustur(k)));
+  gosterilen += dilim.length;
+  dahaEl.hidden = gosterilen >= filtreli.length;
+}
+
+function aramaCalistir() {
+  const q = aramaEl.value;
+  const fasil = fasilEl.value;
+
+  if (!ayikla(q) && !fasil) {
+    filtreli = [];
+    sonucEl.textContent = "";
+    dahaEl.hidden = true;
+    durumEl.textContent = `${veri.length.toLocaleString("tr-TR")} kayıt içinde arama yapın.`;
+    return;
+  }
+
+  filtreli = ayikla(q) ? ara(q) : [...veri];
+  if (fasil) filtreli = filtreli.filter(k => k.fasil === fasil);
+
+  durumEl.textContent = filtreli.length
+    ? `${filtreli.length.toLocaleString("tr-TR")} sonuç bulundu.`
+    : "Sonuç bulunamadı. Yazımı kontrol edin ya da daha kısa bir ifade deneyin.";
+  sonuclariGoster(true);
+}
+
+function hizliAramalarKur() {
+  const kap = document.getElementById("hizliAramalar");
+  HIZLI.forEach(metin => {
+    const b = el("button", "chip", metin);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      aramaEl.value = metin;
+      aramaCalistir();
+    });
+    kap.appendChild(b);
+  });
+}
+
+function fasilSecenekleriKur() {
+  const adlar = {};
+  veri.forEach(k => {
+    if (!adlar[k.fasil]) adlar[k.fasil] = k.fasil_adi || "";
+  });
+  Object.keys(adlar).sort().forEach(f => {
+    const opt = el("option", "", `${f} · ${adlar[f]}`);
+    opt.value = f;
+    fasilEl.appendChild(opt);
+  });
+}
+
+function temaEtiketi() {
+  temaBtn.textContent = document.documentElement.classList.contains("dark")
+    ? "☀️ Aydınlık"
+    : "🌙 Karanlık";
+}
+
+function temaDegistir() {
+  const koyu = document.documentElement.classList.toggle("dark");
+  temaEtiketi();
+  try {
+    localStorage.setItem("tema", koyu ? "koyu" : "acik");
+  } catch (e) {}
+}
+
+async function jsonAl(yol) {
+  const r = await fetch(yol);
+  if (!r.ok) throw new Error(yol);
+  return r.json();
+}
+
+async function baslat() {
+  durumEl.textContent = "Veriler yükleniyor…";
+  try {
+    const [kayitlar, bolumler] = await Promise.all([
+      jsonAl("gtip_birlesik_adli.json"),
+      jsonAl("bolumler.json")
+    ]);
+
+    for (const b of bolumler) {
+      for (const f of b.fasiller) {
+        bolumMap[f] = { no: b.bolum_no, ad: b.ad };
+      }
+    }
+
+    veri = kayitlar;
+    veri.forEach(indeksle);
+    fasilSecenekleriKur();
+    durumEl.textContent =
+      `${veri.length.toLocaleString("tr-TR")} kayıt yüklendi. Aramak için yazmaya başlayın.`;
+  } catch (e) {
+    durumEl.textContent = "";
+    sonucEl.appendChild(el("div", "hata",
+      "Veri dosyaları yüklenemedi. Sayfayı bir web adresinden açtığınızdan ve " +
+      "gtip_birlesik_adli.json ile bolumler.json dosyalarının aynı klasörde olduğundan emin olun."));
+  }
+}
+
+aramaEl.addEventListener("input", () => {
+  clearTimeout(zamanlayici);
+  zamanlayici = setTimeout(() => {
+    if (veri.length) aramaCalistir();
+  }, 150);
+});
+
+fasilEl.addEventListener("change", () => {
+  if (veri.length) aramaCalistir();
+});
+
+dahaEl.addEventListener("click", () => sonuclariGoster(false));
+temaBtn.addEventListener("click", temaDegistir);
+document.getElementById("detayKapat").addEventListener("click", detayKapat);
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") detayKapat();
+});
+
+temaEtiketi();
+hizliAramalarKur();
+baslat();
+</script>
+</body>
+</html>
