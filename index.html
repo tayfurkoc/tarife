@@ -27,8 +27,6 @@ main{max-width:1040px;margin:0 auto;padding:16px}
 #fasilSec{width:100%;min-width:0;height:52px;padding:0 12px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 #ara:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,168,.15)}
 @media (max-width:640px){.arama-satir{grid-template-columns:1fr}}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.chip{background:var(--chip);color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 #durum{color:var(--muted);font-size:14px;margin:8px 2px}
 .duzen{display:grid;gap:16px}
 @media (min-width:1024px){.duzen{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
@@ -79,8 +77,8 @@ main{max-width:1040px;margin:0 auto;padding:16px}
 
 <main>
   <div class="arama-satir" style="display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:center;">
-  <input id="ara" style="width:100%;min-width:0;height:52px;padding:0 16px;font-size:17px;" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
-  <select id="fasilSec" style="width:100%;height:52px;padding:0 12px;font-size:15px;"></select>
+    <input id="ara" style="width:100%;min-width:0;height:52px;padding:0 16px;font-size:17px;" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
+    <select id="fasilSec" style="width:100%;height:52px;padding:0 12px;font-size:15px;"></select>
   </div>
   <div id="durum"></div>
 
@@ -342,20 +340,15 @@ function aramaCalistir() {
   sonuclariGoster(true);
 }
 
-  filtreli = ayikla(q) ? ara(q) : [...veri];
-  if (fasil) filtreli = filtreli.filter(k => k.fasil === fasil);
-
-  durumEl.textContent = filtreli.length
-    ? `${filtreli.length.toLocaleString("tr-TR")} sonuç bulundu.`
-    : "Sonuç bulunamadı. Yazımı kontrol edin ya da daha kısa bir ifade deneyin.";
-  sonuclariGoster(true);
-}
-
 function fasilSecenekleriKur() {
   const adlar = {};
   veri.forEach(k => {
     if (!adlar[k.fasil]) adlar[k.fasil] = k.fasil_adi || "";
   });
+  const ilk = el("option", "", "Tüm fasıllar");
+  ilk.value = "";
+  fasilEl.appendChild(ilk);
+
   Object.keys(adlar).sort().forEach(f => {
     const ad = adlar[f];
     const kisa = ad.length > 30 ? ad.slice(0, 30).trim() + "…" : ad;
