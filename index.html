@@ -198,29 +198,33 @@ function hiyerarsiBloklari(k) {
       dugum: ah
     });
   } else if (r.slice(8, 12) === "0000") {
-    // Son dört hane 0000: 6 haneli alt pozisyonun adı, en yakın kodsuz üst başlıktır
     const ustBaslik = [...(k.ust_grup || [])]
       .reverse()
       .find(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
 
-    if (ustBaslik) {
+    const ustAd = ustBaslik ? ustBaslik.metin.replace(/\s*:\s*$/, "").trim() : "";
+    const eyaAd = (k.metin || "").trim();
+
+    let birlesik = eyaAd;
+    if (ustAd && eyaAd && ustAd.toLocaleLowerCase("tr-TR") !== eyaAd.toLocaleLowerCase("tr-TR")) {
+      birlesik = `${ustAd} (${eyaAd})`;
+    } else if (ustAd) {
+      birlesik = ustAd;
+    }
+
+    if (birlesik) {
       bloklar.push({
         etiket: "Armonize Sistem · 6 hane",
         deger: altKod,
-        alt: ustBaslik.metin.replace(/\s*:\s*$/, ""),
-        dugum: ustBaslik
-      });
-    } else if (k.metin) {
-      bloklar.push({
-        etiket: "Armonize Sistem · 6 hane",
-        deger: altKod,
-        alt: k.metin
+        alt: birlesik,
+        dugum: ustBaslik || null
       });
     }
   }
 
   return bloklar;
 }
+  
 function hiyerarsiDoldur(kapsayici, bloklar) {
   bloklar.forEach((s, i) => {
     if (i > 0) kapsayici.appendChild(el("span", "ok", "›"));
