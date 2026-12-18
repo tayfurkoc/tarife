@@ -187,15 +187,25 @@ function hiyerarsiBloklari(k) {
     { etiket: "Pozisyon · 4 hane", deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`, alt: k.pozisyon_tanim || "" }
   ];
 
+  const altKod = `${r.slice(0, 4)}.${r.slice(4, 6)}`;
   const ah = ustGrupNodu(k, 6);
+
   if (ah && ah.metin) {
     bloklar.push({
       etiket: "Armonize Sistem · 6 hane",
-      deger: `${r.slice(0, 4)}.${r.slice(4, 6)}`,
+      deger: altKod,
       alt: ah.metin,
       dugum: ah
     });
+  } else if (r.slice(8, 12) === "0000" && k.metin) {
+    // Son dört hane 0000 ise 6 haneli alt pozisyon doğrudan bu eşya tanımıdır
+    bloklar.push({
+      etiket: "Armonize Sistem · 6 hane",
+      deger: altKod,
+      alt: k.metin
+    });
   }
+
   return bloklar;
 }
 
