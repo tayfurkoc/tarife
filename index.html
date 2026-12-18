@@ -197,18 +197,30 @@ function hiyerarsiBloklari(k) {
       alt: ah.metin,
       dugum: ah
     });
-  } else if (r.slice(8, 12) === "0000" && k.metin) {
-    // Son dört hane 0000 ise 6 haneli alt pozisyon doğrudan bu eşya tanımıdır
-    bloklar.push({
-      etiket: "Armonize Sistem · 6 hane",
-      deger: altKod,
-      alt: k.metin
-    });
+  } else if (r.slice(8, 12) === "0000") {
+    // Son dört hane 0000: 6 haneli alt pozisyonun adı, en yakın kodsuz üst başlıktır
+    const ustBaslik = [...(k.ust_grup || [])]
+      .reverse()
+      .find(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
+
+    if (ustBaslik) {
+      bloklar.push({
+        etiket: "Armonize Sistem · 6 hane",
+        deger: altKod,
+        alt: ustBaslik.metin.replace(/\s*:\s*$/, ""),
+        dugum: ustBaslik
+      });
+    } else if (k.metin) {
+      bloklar.push({
+        etiket: "Armonize Sistem · 6 hane",
+        deger: altKod,
+        alt: k.metin
+      });
+    }
   }
 
   return bloklar;
 }
-
 function hiyerarsiDoldur(kapsayici, bloklar) {
   bloklar.forEach((s, i) => {
     if (i > 0) kapsayici.appendChild(el("span", "ok", "›"));
