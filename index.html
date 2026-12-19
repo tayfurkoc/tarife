@@ -22,11 +22,19 @@ header h1{margin:0 0 4px;font-size:22px}
 header p{margin:0;font-size:14px;opacity:.9}
 #temaBtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
 main{max-width:1040px;margin:0 auto;padding:16px}
-.arama-satir>*{min-width:0}
+
+.arama-satir{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:center}
 #ara{width:100%;min-width:0;height:52px;padding:0 16px;font-size:17px;border:1px solid var(--line);border-radius:10px;outline:none;background:var(--card);color:var(--text)}
-#fasilSec{width:100%;min-width:0;height:52px;padding:0 12px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 #ara:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,168,.15)}
-@media (max-width:640px){.arama-satir{grid-template-columns:1fr}}
+#fasilSec,#fasilBtn{width:100%;min-width:0;height:52px;padding:0 12px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fasilBtn{display:none;cursor:pointer}
+
+@media (max-width:640px){
+  .arama-satir{grid-template-columns:1fr;gap:8px}
+  #fasilSec{display:none}
+  #fasilBtn{display:block}
+}
+
 #durum{color:var(--muted);font-size:14px;margin:8px 2px}
 .duzen{display:grid;gap:16px}
 @media (min-width:1024px){.duzen{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
@@ -62,6 +70,14 @@ main{max-width:1040px;margin:0 auto;padding:16px}
 #daha[hidden]{display:none}
 .hata{background:#fdecec;color:#8a1c1c;padding:12px;border-radius:8px}
 .dark .hata{background:#3a1f1f;color:#f5c2c2}
+
+.fasil-sayfa{position:fixed;inset:0;z-index:60;background:var(--card);display:none;flex-direction:column}
+.fasil-sayfa.acik{display:flex}
+.fasil-ust{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#163f73;color:#fff;font-size:16px;font-weight:600}
+#fasilKapat{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:18px;width:40px;height:40px;border-radius:8px;cursor:pointer}
+#fasilListe{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#fasilListe li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;font-size:14px;line-height:1.35;color:var(--text);cursor:pointer}
+#fasilListe li button.secili{color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -76,9 +92,10 @@ main{max-width:1040px;margin:0 auto;padding:16px}
 </header>
 
 <main>
-  <div class="arama-satir" style="display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:center;">
-    <input id="ara" style="width:100%;min-width:0;height:52px;padding:0 16px;font-size:17px;" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
-    <select id="fasilSec" style="width:100%;height:52px;padding:0 12px;font-size:15px;"></select>
+  <div class="arama-satir">
+    <input id="ara" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
+    <select id="fasilSec"></select>
+    <button id="fasilBtn" type="button">Tüm fasıllar</button>
   </div>
   <div id="durum"></div>
 
@@ -93,6 +110,14 @@ main{max-width:1040px;margin:0 auto;padding:16px}
   <button id="daha" hidden>Daha fazla göster</button>
 </main>
 
+<div id="fasilSayfa" class="fasil-sayfa">
+  <div class="fasil-ust">
+    <span>Fasıl seçin</span>
+    <button id="fasilKapat" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <ul id="fasilListe"></ul>
+</div>
+
 <script>
 const SAYFA = 50;
 let veri = [];
@@ -101,12 +126,17 @@ let filtreli = [];
 let gosterilen = 0;
 let zamanlayici;
 let seciliKartEl = null;
+let fasilAdlari = {};
 
 const durumEl = document.getElementById("durum");
 const sonucEl = document.getElementById("sonuclar");
 const dahaEl = document.getElementById("daha");
 const aramaEl = document.getElementById("ara");
 const fasilEl = document.getElementById("fasilSec");
+const fasilBtn = document.getElementById("fasilBtn");
+const fasilSayfa = document.getElementById("fasilSayfa");
+const fasilListe = document.getElementById("fasilListe");
+const fasilKapatEl = document.getElementById("fasilKapat");
 const detayEl = document.getElementById("detay");
 const detayIcerikEl = document.getElementById("detayIcerik");
 const temaBtn = document.getElementById("temaBtn");
@@ -224,7 +254,7 @@ function hiyerarsiBloklari(k) {
 
   return bloklar;
 }
-  
+
 function hiyerarsiDoldur(kapsayici, bloklar) {
   bloklar.forEach((s, i) => {
     if (i > 0) kapsayici.appendChild(el("span", "ok", "›"));
@@ -350,13 +380,11 @@ function aramaCalistir() {
   }
 
   if (ayikla(q)) {
-    // Arama metni varsa tüm kayıtlarda arar, fasıl seçimi sonucu sınırlamaz
     filtreli = ara(q);
     durumEl.textContent = filtreli.length
       ? `${filtreli.length.toLocaleString("tr-TR")} sonuç bulundu.`
       : "Sonuç bulunamadı. Yazımı kontrol edin ya da daha kısa bir ifade deneyin.";
   } else {
-    // Arama metni boşsa seçilen faslın kayıtlarını gösterir
     filtreli = veri.filter(k => k.fasil === fasil);
     const fasilAdi = filtreli.length ? (filtreli[0].fasil_adi || "") : "";
     durumEl.textContent =
@@ -366,22 +394,73 @@ function aramaCalistir() {
   sonuclariGoster(true);
 }
 
+function fasilBtnGuncelle() {
+  const v = fasilEl.value;
+  fasilBtn.textContent = v ? `${v} · ${fasilAdlari[v] || ""}` : "Tüm fasıllar";
+  fasilListe.querySelectorAll("button").forEach(b => {
+    b.classList.toggle("secili", b.dataset.deger === v);
+  });
+}
+
+function fasilSatiri(deger, metin) {
+  const b = el("button", "", metin);
+  b.type = "button";
+  b.dataset.deger = deger;
+  b.addEventListener("click", () => fasilSec(deger));
+  return b;
+}
+
 function fasilSecenekleriKur() {
   const adlar = {};
   veri.forEach(k => {
     if (!adlar[k.fasil]) adlar[k.fasil] = k.fasil_adi || "";
   });
+  fasilAdlari = adlar;
+  const fasillar = Object.keys(adlar).sort();
+
   const ilk = el("option", "", "Tüm fasıllar");
   ilk.value = "";
   fasilEl.appendChild(ilk);
 
-  Object.keys(adlar).sort().forEach(f => {
+  fasillar.forEach(f => {
     const ad = adlar[f];
     const kisa = ad.length > 30 ? ad.slice(0, 30).trim() + "…" : ad;
     const opt = el("option", "", `${f} · ${kisa}`);
     opt.value = f;
     fasilEl.appendChild(opt);
   });
+
+  const tumLi = el("li");
+  tumLi.appendChild(fasilSatiri("", "Tüm fasıllar"));
+  fasilListe.appendChild(tumLi);
+
+  fasillar.forEach(f => {
+    const li = el("li");
+    li.appendChild(fasilSatiri(f, `${f} · ${adlar[f]}`));
+    fasilListe.appendChild(li);
+  });
+
+  fasilBtnGuncelle();
+}
+
+function fasilPanelAc() {
+  fasilSayfa.classList.add("acik");
+  document.body.style.overflow = "hidden";
+  history.pushState({ fasilPanel: true }, "");
+}
+
+function fasilPanelKapat(geriGit) {
+  if (!fasilSayfa.classList.contains("acik")) return;
+  fasilSayfa.classList.remove("acik");
+  document.body.style.overflow = "";
+  if (geriGit && history.state && history.state.fasilPanel) history.back();
+}
+
+function fasilSec(deger) {
+  fasilEl.value = deger;
+  fasilBtnGuncelle();
+  fasilPanelKapat(true);
+  if (veri.length) aramaCalistir();
 }
 
 function temaEtiketi() {
@@ -439,7 +518,15 @@ aramaEl.addEventListener("input", () => {
 });
 
 fasilEl.addEventListener("change", () => {
+  fasilBtnGuncelle();
   if (veri.length) aramaCalistir();
+});
+
+fasilBtn.addEventListener("click", fasilPanelAc);
+fasilKapatEl.addEventListener("click", () => fasilPanelKapat(true));
+
+window.addEventListener("popstate", () => {
+  if (fasilSayfa.classList.contains("acik")) fasilPanelKapat(false);
 });
 
 dahaEl.addEventListener("click", () => sonuclariGoster(false));
@@ -447,7 +534,10 @@ temaBtn.addEventListener("click", temaDegistir);
 document.getElementById("detayKapat").addEventListener("click", detayKapat);
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") detayKapat();
+  if (e.key === "Escape") {
+    detayKapat();
+    fasilPanelKapat(true);
+  }
 });
 
 temaEtiketi();
