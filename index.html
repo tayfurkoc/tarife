@@ -314,25 +314,25 @@ function asMetni(k) {
   return b ? b.alt : (k.metin || "");
 }
 
-function altGrupBilgisi(k) {
+function altYolu(k) {
   const r = kodNormal(k.gtip);
-  if (r.slice(8, 12) === "0000") return null;
+  if (r.slice(8, 12) === "0000") return [];
 
-  const ab = ustGrupNodu(k, 8);
-  if (ab && ab.metin) {
-    return {
-      key: "ab:" + r.slice(0, 8),
-      rozet: `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`,
-      metin: ab.metin
-    };
+  const ust = k.ust_grup || [];
+  const i6 = ust.findIndex(d => d.kod && kodNormal(d.kod) === r.slice(0, 6));
+  const yol = [];
+
+  for (const d of ust.slice(i6 + 1)) {
+    if (d.kod) {
+      if (kodNormal(d.kod) === r.slice(0, 8)) {
+        yol.push({ key: "kod:" + d.kod, rozet: d.kod, metin: d.metin || "" });
+      }
+    } else if (d.metin && d.metin !== k.pozisyon_tanim) {
+      const t = d.metin.replace(/\s*:\s*$/, "").trim();
+      if (t) yol.push({ key: "kodsuz:" + t, rozet: "Alt Grup", metin: t });
+    }
   }
-
-  const kodsuz = (k.ust_grup || [])
-    .filter(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
-  const son = kodsuz.length ? kodsuz[kodsuz.length - 1] : null;
-  const ustAd = son ? son.metin.replace(/\s*:\s*$/, "").trim() : "";
-  if (!ustAd) return null;
-  return { key: "kodsuz:" + ustAd, rozet: "Alt Grup", metin: ustAd };
+  return yol;
 }
 
 function gruplaSonuc(list) {
@@ -359,24 +359,48 @@ function gruplaSonuc(list) {
         kod: `${r.slice(0, 4)}.${r.slice(4, 6)}`,
         metin: asMetni(k),
         kayitlar: [],
-        altlar: new Map(),
-        dogrudan: []
+        kok: { cocuk: new Map(), kayitlar: [] }
       });
     }
     const a = p.asListe.get(aKey);
     a.kayitlar.push(k);
 
-    const ag = altGrupBilgisi(k);
-    if (!ag) {
-      a.dogrudan.push(k);
-    } else {
-      if (!a.altlar.has(ag.key)) {
-        a.altlar.set(ag.key, { rozet: ag.rozet, metin: ag.metin, kayitlar: [] });
+    let dugum = a.kok;
+    for (const s of altYolu(k)) {
+      if (!dugum.cocuk.has(s.key)) {
+        dugum.cocuk.set(s.key, { rozet: s.rozet, metin: s.metin, cocuk: new Map(), kayitlar: [] });
       }
-      a.altlar.get(ag.key).kayitlar.push(k);
+      dugum = dugum.cocuk.get(s.key);
     }
+    dugum.kayitlar.push(k);
   }
   return fasiller;
+}
+
+function sayiToplam(n) {
+  let t = n.kayitlar.length;
+  for (const c of n.cocuk.values()) t += sayiToplam(c);
+  return t;
+}
+
+function dugumleriDoldur(alt, dugum) {
+  const cocuklar = [...dugum.cocuk.values()]
+    .sort((x, y) => sayiToplam(y) - sayiToplam(x) || x.metin.localeCompare(y.metin, "tr"));
+
+  for (const c of cocuklar) {
+    alt.appendChild(dugumOlustur(
+      c.rozet,
+      c.metin,
+      `${sayiToplam(c).toLocaleString("tr-TR")} GTİP`,
+      alt2 => dugumleriDoldur(alt2, c),
+      false
+    ));
+  }
+  for (const k of dugum.kayitlar) alt.appendChild(satirOlustur(k));
+}
+
+function asIcerigiDoldur(alt, a) {
+  dugumleriDoldur(alt, a.kok);
 }
 
 function dugumOlustur(rozet, metin, sayi, doldur, acik) {
@@ -423,23 +447,6 @@ function satirOlustur(k) {
   return satir;
 }
 
-function asIcerigiDoldur(alt, a, hepsiAcik) {
-  const altlar = [...a.altlar.values()].sort((x, y) => y.kayitlar.length - x.kayitlar.length);
-  const tekAlt = altlar.length === 1 && a.dogrudan.length === 0;
-
-  for (const g of altlar) {
-    alt.appendChild(dugumOlustur(
-      g.rozet,
-      g.metin,
-      `${g.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
-      alt2 => {
-        for (const k of g.kayitlar) alt2.appendChild(satirOlustur(k));
-      },
-      hepsiAcik || tekAlt
-    ));
-  }
-  for (const k of a.dogrudan) alt.appendChild(satirOlustur(k));
-}
 
 function agacOlustur(list) {
   const g = gruplaSonuc(list);
