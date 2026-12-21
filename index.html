@@ -289,8 +289,8 @@ function hiyerarsiBloklari(k) {
       if (metin) {
         bloklar.push({
           etiket: "Üst Açılımı",
-          deger: "Kodsuz",
-          alt: metin,
+          deger: ustAd,
+          alt: (k.metin || "").trim(),
           dugum: son
         });
       }
