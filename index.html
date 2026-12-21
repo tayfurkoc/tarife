@@ -423,7 +423,7 @@ function satirOlustur(k) {
   return satir;
 }
 
-function asIcerigiDoldur(alt, a) {
+function asIcerigiDoldur(alt, a, hepsiAcik) {
   const altlar = [...a.altlar.values()].sort((x, y) => y.kayitlar.length - x.kayitlar.length);
   const tekAlt = altlar.length === 1 && a.dogrudan.length === 0;
 
@@ -435,20 +435,23 @@ function asIcerigiDoldur(alt, a) {
       alt2 => {
         for (const k of g.kayitlar) alt2.appendChild(satirOlustur(k));
       },
-      tekAlt
+      hepsiAcik || tekAlt
     ));
   }
   for (const k of a.dogrudan) alt.appendChild(satirOlustur(k));
 }
 
+const OTOMATIK_ACIK_LIMIT = 300;
+
 function agacOlustur(list) {
   const g = gruplaSonuc(list);
   const fasillar = [...g.values()].sort((a, b) => b.sayi - a.sayi || a.fasil.localeCompare(b.fasil));
   const tekFasil = fasillar.length === 1;
+  const hepsiAcik = list.length <= OTOMATIK_ACIK_LIMIT;
   const kap = el("div", "agac");
 
   for (const f of fasillar) {
-    const pozlar = [...f.pozlar.values()].sort((a, b) => b.sayi - a.sayi);
+    const pozlar = [...f.pozlar.values()].sort((a, b) => a.poz.localeCompare(b.poz));
     const tekPoz = pozlar.length === 1;
 
     kap.appendChild(dugumOlustur(
@@ -457,7 +460,7 @@ function agacOlustur(list) {
       `${f.sayi.toLocaleString("tr-TR")} GTİP`,
       alt => {
         for (const p of pozlar) {
-          const asListe = [...p.asListe.values()].sort((a, b) => b.kayitlar.length - a.kayitlar.length);
+          const asListe = [...p.asListe.values()].sort((a, b) => a.kod.localeCompare(b.kod));
           const tekAs = asListe.length === 1;
 
           alt.appendChild(dugumOlustur(
@@ -470,16 +473,16 @@ function agacOlustur(list) {
                   a.kod,
                   a.metin,
                   `${a.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
-                  alt3 => asIcerigiDoldur(alt3, a),
-                  tekFasil && tekPoz && tekAs
+                  alt3 => asIcerigiDoldur(alt3, a, hepsiAcik),
+                  hepsiAcik || (tekFasil && tekPoz && tekAs)
                 ));
               }
             },
-            tekFasil && tekPoz
+            hepsiAcik || (tekFasil && tekPoz)
           ));
         }
       },
-      tekFasil
+      true
     ));
   }
   return kap;
