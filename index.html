@@ -25,7 +25,6 @@ header h1{margin:0 0 4px;font-size:22px}
 header p{margin:0;font-size:12px;opacity:.9}
 .marka{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch}
 .logo{align-self:stretch;background:#fbbf24;color:#172554;font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:18px;letter-spacing:.02em;border-radius:12px;padding:0 14px;min-width:56px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 4px rgba(0,0,0,.2);border:1px solid rgba(23,37,84,.3)}
-.dark .logo{background:#fbbf24;color:#172554}
 .marka h1{line-height:1.2}
 .marka p{line-height:1.35}
 #temaBtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -231,6 +230,13 @@ function ustGrupNodu(k, hane) {
   return (k.ust_grup || []).find(d => d.kod && kodNormal(d.kod) === onek) || null;
 }
 
+function birlesikMetin(ustAd, eyaAd) {
+  if (ustAd && eyaAd && ustAd.toLocaleLowerCase("tr-TR") !== eyaAd.toLocaleLowerCase("tr-TR")) {
+    return `${ustAd} (${eyaAd})`;
+  }
+  return ustAd || eyaAd || "";
+}
+  
 function hiyerarsiBloklari(k) {
   const r = kodNormal(k.gtip);
   const bloklar = [
@@ -238,6 +244,7 @@ function hiyerarsiBloklari(k) {
     { etiket: "Pozisyon · 4 hane", deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`, alt: k.pozisyon_tanim || "" }
   ];
 
+  const sonDort0 = r.slice(8, 12) === "0000";
   const altKod = `${r.slice(0, 4)}.${r.slice(4, 6)}`;
   const ah = ustGrupNodu(k, 6);
 
@@ -248,34 +255,52 @@ function hiyerarsiBloklari(k) {
       alt: ah.metin,
       dugum: ah
     });
-  } else if (r.slice(8, 12) === "0000") {
+  } else if (sonDort0) {
     const ustBaslik = [...(k.ust_grup || [])]
       .reverse()
       .find(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
-
     const ustAd = ustBaslik ? ustBaslik.metin.replace(/\s*:\s*$/, "").trim() : "";
-    const eyaAd = (k.metin || "").trim();
-
-    let birlesik = eyaAd;
-    if (ustAd && eyaAd && ustAd.toLocaleLowerCase("tr-TR") !== eyaAd.toLocaleLowerCase("tr-TR")) {
-      birlesik = `${ustAd} (${eyaAd})`;
-    } else if (ustAd) {
-      birlesik = ustAd;
-    }
-
-    if (birlesik) {
+    const metin = birlesikMetin(ustAd, (k.metin || "").trim());
+    if (metin) {
       bloklar.push({
         etiket: "Armonize Sistem · 6 hane",
         deger: altKod,
-        alt: birlesik,
+        alt: metin,
         dugum: ustBaslik || null
       });
     }
   }
 
+  if (!sonDort0) {
+    const abKod = `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`;
+    const ab = ustGrupNodu(k, 8);
+
+    if (ab && ab.metin) {
+      bloklar.push({
+        etiket: "AB Kombine · 8 hane",
+        deger: abKod,
+        alt: ab.metin,
+        dugum: ab
+      });
+    } else {
+      const kodsuz = (k.ust_grup || [])
+        .filter(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
+      const son = kodsuz.length ? kodsuz[kodsuz.length - 1] : null;
+      const ustAd = son ? son.metin.replace(/\s*:\s*$/, "").trim() : "";
+      if (ustAd) {
+        bloklar.push({
+          etiket: "AB Kombine · 8 hane",
+          deger: abKod,
+          alt: birlesikMetin(ustAd, (k.metin || "").trim()),
+          dugum: son
+        });
+      }
+    }
+  }
+
   return bloklar;
 }
-
+  
 function hiyerarsiDoldur(kapsayici, bloklar) {
   bloklar.forEach((s, i) => {
     if (i > 0) kapsayici.appendChild(el("span", "ok", "›"));
@@ -349,7 +374,7 @@ function detayAc(k, kartEl) {
   detayIcerikEl.appendChild(gtipSatir);
 
   const hiyerarsi = el("div", "hiyerarsi");
-  hiyerarsiDoldur(hiyerarsi, hiyerarsiBloklari(k));
+  hiyerarsiDoldur(hiyerarsi, hiyerarsiBloklari(k).reverse());
   detayIcerikEl.appendChild(hiyerarsi);
 
   if ((k.ust_grup || []).length) {
