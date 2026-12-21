@@ -446,7 +446,6 @@ const OTOMATIK_ACIK_LIMIT = 300;
 function agacOlustur(list) {
   const g = gruplaSonuc(list);
   const fasillar = [...g.values()].sort((a, b) => b.sayi - a.sayi || a.fasil.localeCompare(b.fasil));
-  const tekFasil = fasillar.length === 1;
   const hepsiAcik = list.length <= OTOMATIK_ACIK_LIMIT;
   const kap = el("div", "agac");
 
@@ -474,15 +473,15 @@ function agacOlustur(list) {
                   a.metin,
                   `${a.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
                   alt3 => asIcerigiDoldur(alt3, a, hepsiAcik),
-                  hepsiAcik || (tekFasil && tekPoz && tekAs)
+                  hepsiAcik || (tekPoz && tekAs)
                 ));
               }
             },
-            hepsiAcik || (tekFasil && tekPoz)
+            hepsiAcik || tekPoz
           ));
         }
       },
-      true
+      false
     ));
   }
   return kap;
