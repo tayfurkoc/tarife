@@ -314,6 +314,27 @@ function asMetni(k) {
   return b ? b.alt : (k.metin || "");
 }
 
+function altGrupBilgisi(k) {
+  const r = kodNormal(k.gtip);
+  if (r.slice(8, 12) === "0000") return null;
+
+  const ab = ustGrupNodu(k, 8);
+  if (ab && ab.metin) {
+    return {
+      key: "ab:" + r.slice(0, 8),
+      rozet: `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`,
+      metin: ab.metin
+    };
+  }
+
+  const kodsuz = (k.ust_grup || [])
+    .filter(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
+  const son = kodsuz.length ? kodsuz[kodsuz.length - 1] : null;
+  const ustAd = son ? son.metin.replace(/\s*:\s*$/, "").trim() : "";
+  if (!ustAd) return null;
+  return { key: "kodsuz:" + ustAd, rozet: "Alt Grup", metin: ustAd };
+}
+
 function gruplaSonuc(list) {
   const fasiller = new Map();
   for (const k of list) {
@@ -334,9 +355,26 @@ function gruplaSonuc(list) {
 
     const aKey = r.slice(0, 6);
     if (!p.asListe.has(aKey)) {
-      p.asListe.set(aKey, { kod: `${r.slice(0, 4)}.${r.slice(4, 6)}`, metin: asMetni(k), kayitlar: [] });
+      p.asListe.set(aKey, {
+        kod: `${r.slice(0, 4)}.${r.slice(4, 6)}`,
+        metin: asMetni(k),
+        kayitlar: [],
+        altlar: new Map(),
+        dogrudan: []
+      });
     }
-    p.asListe.get(aKey).kayitlar.push(k);
+    const a = p.asListe.get(aKey);
+    a.kayitlar.push(k);
+
+    const ag = altGrupBilgisi(k);
+    if (!ag) {
+      a.dogrudan.push(k);
+    } else {
+      if (!a.altlar.has(ag.key)) {
+        a.altlar.set(ag.key, { rozet: ag.rozet, metin: ag.metin, kayitlar: [] });
+      }
+      a.altlar.get(ag.key).kayitlar.push(k);
+    }
   }
   return fasiller;
 }
@@ -385,6 +423,24 @@ function satirOlustur(k) {
   return satir;
 }
 
+function asIcerigiDoldur(alt, a) {
+  const altlar = [...a.altlar.values()].sort((x, y) => y.kayitlar.length - x.kayitlar.length);
+  const tekAlt = altlar.length === 1 && a.dogrudan.length === 0;
+
+  for (const g of altlar) {
+    alt.appendChild(dugumOlustur(
+      g.rozet,
+      g.metin,
+      `${g.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
+      alt2 => {
+        for (const k of g.kayitlar) alt2.appendChild(satirOlustur(k));
+      },
+      tekAlt
+    ));
+  }
+  for (const k of a.dogrudan) alt.appendChild(satirOlustur(k));
+}
+
 function agacOlustur(list) {
   const g = gruplaSonuc(list);
   const fasillar = [...g.values()].sort((a, b) => b.sayi - a.sayi || a.fasil.localeCompare(b.fasil));
@@ -414,9 +470,7 @@ function agacOlustur(list) {
                   a.kod,
                   a.metin,
                   `${a.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
-                  alt3 => {
-                    for (const k of a.kayitlar) alt3.appendChild(satirOlustur(k));
-                  },
+                  alt3 => asIcerigiDoldur(alt3, a),
                   tekFasil && tekPoz && tekAs
                 ));
               }
