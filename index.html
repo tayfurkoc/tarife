@@ -441,17 +441,13 @@ function asIcerigiDoldur(alt, a, hepsiAcik) {
   for (const k of a.dogrudan) alt.appendChild(satirOlustur(k));
 }
 
-const OTOMATIK_ACIK_LIMIT = 300;
-
 function agacOlustur(list) {
   const g = gruplaSonuc(list);
   const fasillar = [...g.values()].sort((a, b) => b.sayi - a.sayi || a.fasil.localeCompare(b.fasil));
-  const hepsiAcik = list.length <= OTOMATIK_ACIK_LIMIT;
   const kap = el("div", "agac");
 
   for (const f of fasillar) {
     const pozlar = [...f.pozlar.values()].sort((a, b) => a.poz.localeCompare(b.poz));
-    const tekPoz = pozlar.length === 1;
 
     kap.appendChild(dugumOlustur(
       f.fasil,
@@ -460,7 +456,6 @@ function agacOlustur(list) {
       alt => {
         for (const p of pozlar) {
           const asListe = [...p.asListe.values()].sort((a, b) => a.kod.localeCompare(b.kod));
-          const tekAs = asListe.length === 1;
 
           alt.appendChild(dugumOlustur(
             p.poz,
@@ -472,12 +467,12 @@ function agacOlustur(list) {
                   a.kod,
                   a.metin,
                   `${a.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
-                  alt3 => asIcerigiDoldur(alt3, a, hepsiAcik),
-                  hepsiAcik || (tekPoz && tekAs)
+                  alt3 => asIcerigiDoldur(alt3, a),
+                  false
                 ));
               }
             },
-            hepsiAcik || tekPoz
+            false
           ));
         }
       },
@@ -486,7 +481,7 @@ function agacOlustur(list) {
   }
   return kap;
 }
-
+  
 function detayAc(k, kartEl) {
   if (seciliKartEl) seciliKartEl.classList.remove("secili");
   seciliKartEl = kartEl;
