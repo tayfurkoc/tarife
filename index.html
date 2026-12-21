@@ -236,7 +236,7 @@ function birlesikMetin(ustAd, eyaAd) {
   }
   return ustAd || eyaAd || "";
 }
-  
+
 function hiyerarsiBloklari(k) {
   const r = kodNormal(k.gtip);
   const bloklar = [
@@ -272,13 +272,11 @@ function hiyerarsiBloklari(k) {
   }
 
   if (!sonDort0) {
-    const abKod = `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`;
     const ab = ustGrupNodu(k, 8);
-
     if (ab && ab.metin) {
       bloklar.push({
-        etiket: "AB Kombine · 8 hane",
-        deger: abKod,
+        etiket: "AB Kombine Kodu",
+        deger: `${r.slice(0, 4)}.${r.slice(4, 6)}.${r.slice(6, 8)}`,
         alt: ab.metin,
         dugum: ab
       });
@@ -287,11 +285,12 @@ function hiyerarsiBloklari(k) {
         .filter(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
       const son = kodsuz.length ? kodsuz[kodsuz.length - 1] : null;
       const ustAd = son ? son.metin.replace(/\s*:\s*$/, "").trim() : "";
-      if (ustAd) {
+      const metin = birlesikMetin(ustAd, (k.metin || "").trim());
+      if (metin) {
         bloklar.push({
-          etiket: "AB Kombine · 8 hane",
-          deger: abKod,
-          alt: birlesikMetin(ustAd, (k.metin || "").trim()),
+          etiket: "Üst Açılımı",
+          deger: "Kodsuz",
+          alt: metin,
           dugum: son
         });
       }
