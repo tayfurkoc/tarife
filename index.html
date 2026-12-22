@@ -58,6 +58,11 @@ main.wrap{padding-top:16px;padding-bottom:16px}
 .satir.secili{background:var(--chip);box-shadow:inset 3px 0 0 var(--accent)}
 .satir-kod{flex:0 0 auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--accent);white-space:nowrap}
 .satir-metin{flex:1 1 auto;min-width:0;line-height:1.35}
+.satir{align-items:flex-start}
+.satir-govde{flex:1 1 auto;min-width:0}
+.satir-ust{font-size:12px;color:var(--muted);line-height:1.3;margin-bottom:2px}
+.satir-kod{margin-top:16px}
+.satir-birim{margin-top:16px}
 .satir-birim{flex:0 0 auto;font-size:12px;color:var(--muted);white-space:nowrap}
 
 /* Ayrıntı paneli */
@@ -434,13 +439,25 @@ function dugumOlustur(rozet, metin, sayi, doldur, acik) {
   if (acik) degistir();
   return wrap;
 }
+  
+function ustBaslikAdi(k) {
+  const kodsuz = (k.ust_grup || [])
+    .filter(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
+  const son = kodsuz.length ? kodsuz[kodsuz.length - 1] : null;
+  return son ? son.metin.trim() : "";
+}
 
-function satirOlustur(k) {
+function satirOlustur(k, ustAd) {
   const satir = el("div", "satir");
   satir.tabIndex = 0;
+
+  const govde = el("div", "satir-govde");
+  if (ustAd) govde.appendChild(el("div", "satir-ust", "- " + ustAd));
+  govde.appendChild(el("div", "satir-metin", k.metin || "(Tanım yok)"));
+
   satir.append(
     el("span", "satir-kod", k.gtip),
-    el("span", "satir-metin", k.metin || "(Tanım yok)"),
+    govde,
     el("span", "satir-birim", k.olcu_birimi || "")
   );
   satir.addEventListener("click", () => detayAc(k, satir));
@@ -485,7 +502,7 @@ function agacOlustur(list) {
                     false
                   ));
                 } else {
-                  alt2.appendChild(satirOlustur(girdi.k));
+                  alt2.appendChild(satirOlustur(girdi.k, ustBaslikAdi(girdi.k)));
                 }
               }
             },
