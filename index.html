@@ -719,7 +719,7 @@ async function baslat() {
     veri.forEach(indeksle);
     fasilSecenekleriKur();
     durumEl.textContent =
-      `${veri.length.toLocaleString("tr-TR")} kayıt yüklendi. Aramak için yazmaya başlayın.`;
+      `${veri.length.toLocaleString("tr-TR")} kayıt içinde arama yapmak için, yukarıdaki kutucuğu kullanın.`;
   } catch (e) {
     durumEl.textContent = "";
     sonucEl.appendChild(el("div", "hata",
