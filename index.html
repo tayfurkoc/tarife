@@ -17,15 +17,17 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+
 header{background-color:#163f73;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.2px);background-size:18px 18px;color:#fff;padding:20px 0;box-shadow:0 2px 6px rgba(31,95,168,.25)}
 .ust{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .marka{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch}
 .logo{align-self:stretch;background:transparent;border:1.5px solid #fbbf24;color:#fbbf24;font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:15px;line-height:1.1;border-radius:8px;padding:6px 8px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.logo .alt{font-size:11px;font-weight:500;opacity:.85}
 .logo span{display:block;text-align:center}
+.logo .logo-alt{font-size:11px;font-weight:500;opacity:.85}
 .marka h1{margin:0 0 4px;font-size:22px;line-height:1.2}
 .marka p{margin:0;font-size:12px;opacity:.9;line-height:1.35}
 #temaBtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+
 main.wrap{padding-top:16px;padding-bottom:16px}
 .arama-satir{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:center}
 #ara{width:100%;min-width:0;height:52px;padding:0 16px;font-size:17px;border:1px solid var(--line);border-radius:10px;outline:none;background:var(--card);color:var(--text)}
@@ -35,7 +37,7 @@ main.wrap{padding-top:16px;padding-bottom:16px}
 #durum{color:var(--muted);font-size:14px;margin:8px 2px 12px}
 .duzen{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
 #sonuclar{min-width:0}
-/* Ağaç yapısı */
+
 .agac{display:flex;flex-direction:column;gap:8px}
 .dugum-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--text);font:inherit;font-size:14px}
 .dugum-btn:hover{border-color:var(--accent)}
@@ -47,20 +49,17 @@ main.wrap{padding-top:16px;padding-bottom:16px}
 .alt{display:none;margin:6px 0 4px 18px;padding-left:12px;border-left:2px solid var(--line)}
 .dugum.acik>.alt{display:flex;flex-direction:column;gap:6px}
 .alt .dugum-btn{background:var(--panel);padding:8px 10px;font-size:13.5px}
-.satir{display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text)}
-.satir::before{content:"";flex:0 0 5px;height:5px;border-radius:50%;background:var(--muted);opacity:.5;align-self:center}
+
+.satir{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text)}
+.satir::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.5}
 .satir:hover{background:var(--chip)}
 .satir.secili{background:var(--chip);box-shadow:inset 3px 0 0 var(--accent)}
-.satir-kod{flex:0 0 auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--accent);white-space:nowrap}
-.satir-metin{flex:1 1 auto;min-width:0;line-height:1.35}
-.satir{align-items:flex-start}
-.satir-govde{flex:1 1 auto;min-width:0}
+.satir-kod{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--accent);white-space:nowrap}
+.satir-govde{display:block;min-width:0}
 .satir-ust{font-size:12px;color:var(--muted);line-height:1.3;margin-bottom:2px}
-.satir-kod{margin-top:16px}
-.satir-birim{margin-top:16px}
-.satir-birim{flex:0 0 auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.satir-metin{line-height:1.35}
+.satir-birim{font-size:12px;color:var(--muted);white-space:nowrap}
 
-/* Ayrıntı paneli */
 .detay{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .detay h2{font-size:18px;margin:4px 0 8px;line-height:1.35}
 .bolum-etiketi,.bolum-kutu{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.4}
@@ -105,18 +104,13 @@ main.wrap{padding-top:16px;padding-bottom:16px}
 #fasilListe{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 #fasilListe li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;font-size:14px;line-height:1.35;color:var(--text);cursor:pointer}
 #fasilListe li button.secili{color:var(--accent);font-weight:600}
-.satir{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:12px;align-items:center}
-.satir::before{align-self:center}
-.satir-govde{display:block;min-width:0}
-.satir-kod{margin-top:0}
-.satir-birim{margin-top:0}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap ust">
     <div class="marka">
-    <div class="logo"><span>0000</span><span class="alt">.00</span></div>
+    <div class="logo"><span>0000</span><span class="logo-alt">.00</span></div>
       <div>
         <h1>Tarife Cetveli Platformu</h1>
         <p>Lisans öğrencilerinin eğitim materyali olarak hazırlanmıştır. Dr. T. S. Koç</p>
