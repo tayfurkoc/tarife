@@ -252,20 +252,23 @@ function hiyerarsiBloklari(k) {
     { etiket: "Pozisyon · 4 hane", deger: `${r.slice(0, 2)}.${r.slice(2, 4)}`, alt: k.pozisyon_tanim || "" }
   ];
 
+  const duz = r.slice(6, 12) === "000000";
   const sonDort0 = r.slice(8, 12) === "0000";
   const altKod = `${r.slice(0, 4)}.${r.slice(4, 6)}`;
   const ah = ustGrupNodu(k, 6);
 
-  if (ah && ah.metin) {
-    bloklar.push({ etiket: "Armonize Sistem · 6 hane", deger: altKod, alt: ah.metin, dugum: ah });
-  } else if (sonDort0) {
-    const ustBaslik = [...(k.ust_grup || [])]
-      .reverse()
-      .find(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
-    const ustAd = ustBaslik ? ustBaslik.metin.replace(/\s*:\s*$/, "").trim() : "";
-    const metin = birlesikMetin(ustAd, (k.metin || "").trim());
-    if (metin) {
-      bloklar.push({ etiket: "Armonize Sistem · 6 hane", deger: altKod, alt: metin, dugum: ustBaslik || null });
+  if (!duz) {
+    if (ah && ah.metin) {
+      bloklar.push({ etiket: "Armonize Sistem · 6 hane", deger: altKod, alt: ah.metin, dugum: ah });
+    } else if (sonDort0) {
+      const ustBaslik = [...(k.ust_grup || [])]
+        .reverse()
+        .find(d => !d.kod && d.metin && d.metin !== k.pozisyon_tanim);
+      const ustAd = ustBaslik ? ustBaslik.metin.replace(/\s*:\s*$/, "").trim() : "";
+      const metin = birlesikMetin(ustAd, (k.metin || "").trim());
+      if (metin) {
+        bloklar.push({ etiket: "Armonize Sistem · 6 hane", deger: altKod, alt: metin, dugum: ustBaslik || null });
+      }
     }
   }
 
@@ -285,19 +288,14 @@ function hiyerarsiBloklari(k) {
       const ustAd = son ? son.metin.replace(/\s*:\s*$/, "").trim() : "";
       const eyaAd = (k.metin || "").trim();
       if (ustAd || eyaAd) {
-        bloklar.push({
-          etiket: "Alt Grup",
-          deger: ustAd || "—",
-          alt: eyaAd,
-          dugum: son
-        });
+        bloklar.push({ etiket: "Alt Grup", deger: ustAd || "—", alt: eyaAd, dugum: son });
       }
     }
   }
 
   return bloklar;
 }
-
+  
 function hiyerarsiDoldur(kapsayici, bloklar) {
   bloklar.forEach((s, i) => {
     if (i > 0) kapsayici.appendChild(el("span", "ok", "›"));
@@ -348,10 +346,15 @@ function gruplaSonuc(list) {
 
     const pKey = `${r.slice(0, 2)}.${r.slice(2, 4)}`;
     if (!f.pozlar.has(pKey)) {
-      f.pozlar.set(pKey, { poz: pKey, tanim: k.pozisyon_tanim || "", asListe: new Map(), sayi: 0 });
+      f.pozlar.set(pKey, { poz: pKey, tanim: k.pozisyon_tanim || "", asListe: new Map(), dogrudan: [], sayi: 0 });
     }
     const p = f.pozlar.get(pKey);
     p.sayi++;
+
+    if (r.slice(6, 12) === "000000") {
+      p.dogrudan.push(k);
+      continue;
+    }
 
     const aKey = r.slice(0, 6);
     if (!p.asListe.has(aKey)) {
@@ -376,7 +379,7 @@ function gruplaSonuc(list) {
   }
   return fasiller;
 }
-
+  
 function sayiToplam(n) {
   let t = n.kayitlar.length;
   for (const c of n.cocuk.values()) t += sayiToplam(c);
@@ -447,7 +450,6 @@ function satirOlustur(k) {
   return satir;
 }
 
-
 function agacOlustur(list) {
   const g = gruplaSonuc(list);
   const fasillar = [...g.values()].sort((a, b) => b.sayi - a.sayi || a.fasil.localeCompare(b.fasil));
@@ -462,21 +464,29 @@ function agacOlustur(list) {
       `${f.sayi.toLocaleString("tr-TR")} GTİP`,
       alt => {
         for (const p of pozlar) {
-          const asListe = [...p.asListe.values()].sort((a, b) => a.kod.localeCompare(b.kod));
+          const girdiler = [
+            ...[...p.asListe.values()].map(a => ({ anahtar: kodNormal(a.kod), a })),
+            ...p.dogrudan.map(k => ({ anahtar: kodNormal(k.gtip), k }))
+          ].sort((x, y) => x.anahtar.localeCompare(y.anahtar));
 
           alt.appendChild(dugumOlustur(
             p.poz,
             p.tanim,
             `${p.sayi.toLocaleString("tr-TR")} GTİP`,
             alt2 => {
-              for (const a of asListe) {
-                alt2.appendChild(dugumOlustur(
-                  a.kod,
-                  a.metin,
-                  `${a.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
-                  alt3 => asIcerigiDoldur(alt3, a),
-                  false
-                ));
+              for (const girdi of girdiler) {
+                if (girdi.a) {
+                  const a = girdi.a;
+                  alt2.appendChild(dugumOlustur(
+                    a.kod,
+                    a.metin,
+                    `${a.kayitlar.length.toLocaleString("tr-TR")} GTİP`,
+                    alt3 => asIcerigiDoldur(alt3, a),
+                    false
+                  ));
+                } else {
+                  alt2.appendChild(satirOlustur(girdi.k));
+                }
               }
             },
             false
