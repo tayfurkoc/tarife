@@ -214,8 +214,11 @@ function indeksle(k) {
   k._ara = ayikla(metin);
 }
 
+let sorguKodMu = false;
+
 function ara(q) {
   const sorgu = ayikla(q);
+  sorguKodMu = /^[\d.]+$/.test(sorgu.replace(/\s/g, ""));
   if (!sorgu) return [];
   const parcalar = sorgu.split(" ").filter(Boolean).map(p => ({ p, n: kodNormal(p) }));
   const sonuc = [];
@@ -232,13 +235,8 @@ function ara(q) {
     if (uyar) sonuc.push(k);
   }
 
-  const kodSorgu = kodNormal(sorgu);
-  if (/^\d/.test(kodSorgu)) {
-    sonuc.sort((a, b) => {
-      const ea = kodNormal(a.gtip).startsWith(kodSorgu) ? 0 : 1;
-      const eb = kodNormal(b.gtip).startsWith(kodSorgu) ? 0 : 1;
-      return ea - eb;
-    });
+  if (sorguKodMu) {
+    sonuc.sort((a, b) => kodNormal(a.gtip).localeCompare(kodNormal(b.gtip)));
   }
   return sonuc;
 }
@@ -474,7 +472,11 @@ function satirOlustur(k, ustAd) {
 
 function agacOlustur(list) {
   const g = gruplaSonuc(list);
-  const fasillar = [...g.values()].sort((a, b) => b.sayi - a.sayi || a.fasil.localeCompare(b.fasil));
+  const fasillar = [...g.values()].sort((a, b) =>
+    sorguKodMu
+      ? a.fasil.localeCompare(b.fasil)
+      : b.sayi - a.sayi || a.fasil.localeCompare(b.fasil)
+  );
   const kap = el("div", "agac");
 
   for (const f of fasillar) {
@@ -520,7 +522,7 @@ function agacOlustur(list) {
   }
   return kap;
 }
-  
+
 function detayAc(k, kartEl) {
   if (seciliKartEl) seciliKartEl.classList.remove("secili");
   seciliKartEl = kartEl;
@@ -587,6 +589,7 @@ function aramaCalistir() {
 
   if (!ayikla(q) && !fasil) {
     filtreli = [];
+    sorguKodMu = false;
     sonuclariGoster();
     durumEl.textContent = `${veri.length.toLocaleString("tr-TR")} kayıt içinde arama yapın.`;
     return;
@@ -599,6 +602,7 @@ function aramaCalistir() {
       ? `${filtreli.length.toLocaleString("tr-TR")} GTİP, ${fasilSayisi} fasılda bulundu.`
       : "Sonuç bulunamadı. Yazımı kontrol edin ya da daha kısa bir ifade deneyin.";
   } else {
+    sorguKodMu = false;
     filtreli = veri.filter(k => k.fasil === fasil);
     const fasilAdi = filtreli.length ? (filtreli[0].fasil_adi || "") : "";
     durumEl.textContent =
