@@ -133,7 +133,7 @@ main.wrap{padding-top:16px;padding-bottom:16px}
 
 <main class="wrap">
   <div class="arama-satir">
-    <input id="ara" type="search" placeholder="Örn: 0106.11, maymun, damızlık, at eti" autocomplete="off" autofocus>
+    <input id="ara" type="search" placeholder="Örneğin: 01, 87.03 ya da otomobil" autocomplete="off" autofocus>
     <div>
       <select id="fasilSec"></select>
       <button id="fasilBtn" type="button">Tüm fasıllar</button>
@@ -591,7 +591,7 @@ function aramaCalistir() {
     filtreli = [];
     sorguKodMu = false;
     sonuclariGoster();
-    durumEl.textContent = `${veri.length.toLocaleString("tr-TR")} kayıt içinde arama yapın.`;
+    durumEl.textContent = `${veri.length.toLocaleString("tr-TR")} kayıt içinde arama yapmak için, yukarıdaki kutucuğu kullanın.`;
     return;
   }
 
