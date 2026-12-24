@@ -103,6 +103,10 @@ main.wrap{padding-top:16px;padding-bottom:16px}
 #fasilListe{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 #fasilListe li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;font-size:14px;line-height:1.35;color:var(--text);cursor:pointer}
 #fasilListe li button.secili{color:var(--accent);font-weight:600}
+.uyari{background:#fffbea;border-bottom:1px solid #f3e3a1;color:#5b4a12;font-size:14px;line-height:1.5}
+.dark .uyari{background:#3a3218;border-bottom-color:#5a4c20;color:#f3e7b8}
+.uyari-ic{display:flex;gap:10px;align-items:flex-start;padding-top:12px;padding-bottom:12px}
+.uyari-ic strong{font-weight:700}
 </style>
 </head>
 <body>
@@ -118,6 +122,16 @@ main.wrap{padding-top:16px;padding-bottom:16px}
     <button id="temaBtn" type="button">🌙 Karanlık</button>
   </div>
 </header>
+  
+<div class="uyari">
+  <div class="wrap uyari-ic">
+    <span aria-hidden="true">⚠️</span>
+    <div>
+      <strong>Eğitim Uyarısı:</strong>
+      Bu sayfadaki veriler T.C. Ticaret Bakanlığı tarafından yayımlanan Türk Gümrük Tarife Cetvelinin resmi metinlerinden derlenmiştir. Resmi gümrük işlemleri ve güncel GTİP doğrulamaları için <strong>T.C. Ticaret Bakanlığı</strong> resmi mevzuat ve tarife kaynakları esas alınmalıdır.
+    </div>
+  </div>
+</div>
 
 <main class="wrap">
   <div class="arama-satir">
