@@ -37,24 +37,24 @@ input[readonly]{background:var(--panel);color:var(--muted)}
 <body>
 <header><div class="wrap">
   <h1>İthalat Vergisi Hesaplama</h1>
-  <p>Gümrük kıymetini girin, vergi oranlarını kendiniz belirleyin.</p>
+  <p>Gümrük Kıymeti Bileşenlerini ve Eşyanın Tabi Olduğu Vergi Oranlarını Kendiniz Girerek, Eşyanız İçin Hesaplama Yapabilirsiniz.</p>
   <p style="margin-top:8px"><a href="index.html">← Tarife arama sayfasına dön</a></p>
 </div></header>
 
 <main class="wrap">
   <section class="kart">
     <h2>1. Gümrük kıymeti</h2>
-    <p class="aciklama">Ondalık için nokta kullanın (örn. 100000.50). Binlik ayırıcı kullanmayın.</p>
+    <p class="aciklama">Tutarları yazın, ondalık ayracı otomatik eklenir.</p>
 
     <div class="alan">
       <label for="fatura">Eşyanın fatura bedeli (TL)</label>
-      <input id="fatura" inputmode="decimal" placeholder="Örn: 100000">
+      <input id="fatura" inputmode="numeric">
     </div>
 
     <div class="alan">
       <label for="navlun">Navlun bedeli (TL)</label>
       <div class="giris">
-        <input id="navlun" inputmode="decimal" placeholder="Örn: 10000">
+        <input id="navlun" inputmode="numeric">
         <button id="navlunBtn" class="oran-dugme" type="button">%10</button>
       </div>
     </div>
@@ -62,28 +62,28 @@ input[readonly]{background:var(--panel);color:var(--muted)}
     <div class="alan">
       <label for="sigorta">Sigorta bedeli (TL)</label>
       <div class="giris">
-        <input id="sigorta" inputmode="decimal" placeholder="Örn: 3000">
+        <input id="sigorta" inputmode="numeric">
         <button id="sigortaBtn" class="oran-dugme" type="button">%3</button>
       </div>
     </div>
 
     <div class="alan">
       <label for="diger">Kanunen gümrük kıymetine ilave edilen diğer giderler (TL)</label>
-      <input id="diger" inputmode="decimal" placeholder="Örn: 0">
+      <input id="diger" inputmode="numeric">
     </div>
   </section>
 
   <section class="kart">
     <h2>2. Vergi oranları</h2>
-    <p class="aciklama">Oranları yüzde olarak girin (örn. 10). Damga vergisi 2026 için sabit tutardır.</p>
+    <p class="aciklama">Oranları yüzde olarak girin. Damga vergisi 2026 için sabit tutardır.</p>
     <div class="grid2">
       <div class="alan">
         <label for="gv">Gümrük vergisi (%)</label>
-        <input id="gv" inputmode="decimal" placeholder="Örn: 10">
+        <input id="gv" inputmode="decimal">
       </div>
       <div class="alan">
         <label for="kf">Kültür fonu kesintisi (%)</label>
-        <input id="kf" inputmode="decimal" placeholder="Örn: 0">
+        <input id="kf" inputmode="decimal">
       </div>
       <div class="alan">
         <label for="dv">Damga vergisi (TL, sabit)</label>
@@ -91,15 +91,15 @@ input[readonly]{background:var(--panel);color:var(--muted)}
       </div>
       <div class="alan">
         <label for="band">TRT bandrol ücreti (%)</label>
-        <input id="band" inputmode="decimal" placeholder="Örn: 0">
+        <input id="band" inputmode="decimal">
       </div>
       <div class="alan">
         <label for="otv">Özel tüketim vergisi (%)</label>
-        <input id="otv" inputmode="decimal" placeholder="Örn: 0">
+        <input id="otv" inputmode="decimal">
       </div>
       <div class="alan">
         <label for="kdv">Katma değer vergisi (%)</label>
-        <input id="kdv" inputmode="decimal" placeholder="Örn: 20">
+        <input id="kdv" inputmode="decimal">
       </div>
     </div>
   </section>
@@ -130,18 +130,28 @@ const sonucEl = $("sonuc");
 let navlunOto = false, sigortaOto = false;
 
 function sayi(v) {
-  const n = parseFloat(String(v).replace(",", "."));
+  const t = String(v).replace(/\./g, "").replace(",", ".");
+  const n = parseFloat(t);
   return isNaN(n) ? 0 : n;
 }
 
-function otomatikGuncelle() {
-  const fatura = sayi(faturaEl.value);
-  if (navlunOto) navlunEl.value = (fatura * 0.10).toFixed(2);
-  if (sigortaOto) sigortaEl.value = (fatura * 0.03).toFixed(2);
+function tutarFormatla(el) {
+  const rakam = el.value.replace(/\D/g, "");
+  if (!rakam) {
+    el.value = "";
+    return;
+  }
+  el.value = fmt.format(parseInt(rakam, 10) / 100);
 }
 
 function satir(ad, tutar, alt) {
   return `<div class="satir"><div>${ad}${alt ? `<small>${alt}</small>` : ""}</div><div>${tl(tutar)}</div></div>`;
+}
+
+function otomatikGuncelle() {
+  const fatura = sayi(faturaEl.value);
+  if (navlunOto) navlunEl.value = fmt.format(fatura * 0.10);
+  if (sigortaOto) sigortaEl.value = fmt.format(fatura * 0.03);
 }
 
 function hesapla() {
@@ -196,13 +206,27 @@ sigortaBtn.addEventListener("click", () => {
 });
 
 faturaEl.addEventListener("input", () => {
+  tutarFormatla(faturaEl);
   otomatikGuncelle();
   hesapla();
 });
 
-document.querySelectorAll("input").forEach(i => {
-  if (i.id !== "fatura") i.addEventListener("input", hesapla);
+navlunEl.addEventListener("input", () => {
+  tutarFormatla(navlunEl);
+  hesapla();
 });
+
+sigortaEl.addEventListener("input", () => {
+  tutarFormatla(sigortaEl);
+  hesapla();
+});
+
+digerEl.addEventListener("input", () => {
+  tutarFormatla(digerEl);
+  hesapla();
+});
+
+[gvEl, kfEl, bandEl, otvEl, kdvEl].forEach(i => i.addEventListener("input", hesapla));
 
 hesapla();
 </script>
