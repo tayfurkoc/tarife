@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İthalat Vergisi Hesaplama</title>
+<style>
+:root{--bg:#e6ecf4;--card:#fff;--text:#1d2330;--muted:#6b7280;--accent:#1f5fa8;--line:#d5dde8;--panel:#f7f9fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:#163f73;color:#fff;padding:18px 0}
+header h1{margin:0 0 4px;font-size:21px}
+header p{margin:0;font-size:13px;opacity:.9}
+header a{color:#fbbf24;font-size:14px;text-decoration:none}
+main{padding:16px 0 32px}
+.kart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.kart h2{font-size:16px;margin:0 0 4px}
+.aciklama{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.4}
+.alan{margin-bottom:12px}
+.alan label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.giris{display:flex;gap:8px;align-items:center}
+.giris input{flex:1 1 auto;min-width:0}
+input{width:100%;height:44px;padding:0 12px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+input[readonly]{background:var(--panel);color:var(--muted)}
+.oran-dugme{flex:0 0 auto;height:44px;padding:0 12px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.oran-dugme.acik{background:var(--accent);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.satir{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.satir:last-child{border-bottom:0}
+.satir small{display:block;color:var(--muted);font-size:12px}
+.toplam{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}
+.not{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>İthalat Vergisi Hesaplama</h1>
+  <p>Gümrük kıymetini girin, vergi oranlarını kendiniz belirleyin.</p>
+  <p style="margin-top:8px"><a href="index.html">← Tarife arama sayfasına dön</a></p>
+</div></header>
+
+<main class="wrap">
+  <section class="kart">
+    <h2>1. Gümrük kıymeti</h2>
+    <p class="aciklama">Ondalık için nokta kullanın (örn. 100000.50). Binlik ayırıcı kullanmayın.</p>
+
+    <div class="alan">
+      <label for="fatura">Eşyanın fatura bedeli (TL)</label>
+      <input id="fatura" inputmode="decimal" placeholder="Örn: 100000">
+    </div>
+
+    <div class="alan">
+      <label for="navlun">Navlun bedeli (TL)</label>
+      <div class="giris">
+        <input id="navlun" inputmode="decimal" placeholder="Örn: 10000">
+        <button id="navlunBtn" class="oran-dugme" type="button">%10</button>
+      </div>
+    </div>
+
+    <div class="alan">
+      <label for="sigorta">Sigorta bedeli (TL)</label>
+      <div class="giris">
+        <input id="sigorta" inputmode="decimal" placeholder="Örn: 3000">
+        <button id="sigortaBtn" class="oran-dugme" type="button">%3</button>
+      </div>
+    </div>
+
+    <div class="alan">
+      <label for="diger">Kanunen gümrük kıymetine ilave edilen diğer giderler (TL)</label>
+      <input id="diger" inputmode="decimal" placeholder="Örn: 0">
+    </div>
+  </section>
+
+  <section class="kart">
+    <h2>2. Vergi oranları</h2>
+    <p class="aciklama">Oranları yüzde olarak girin (örn. 10). Damga vergisi 2026 için sabit tutardır.</p>
+    <div class="grid2">
+      <div class="alan">
+        <label for="gv">Gümrük vergisi (%)</label>
+        <input id="gv" inputmode="decimal" placeholder="Örn: 10">
+      </div>
+      <div class="alan">
+        <label for="kf">Kültür fonu kesintisi (%)</label>
+        <input id="kf" inputmode="decimal" placeholder="Örn: 0">
+      </div>
+      <div class="alan">
+        <label for="dv">Damga vergisi (TL, sabit)</label>
+        <input id="dv" value="1.605,80" readonly>
+      </div>
+      <div class="alan">
+        <label for="band">TRT bandrol ücreti (%)</label>
+        <input id="band" inputmode="decimal" placeholder="Örn: 0">
+      </div>
+      <div class="alan">
+        <label for="otv">Özel tüketim vergisi (%)</label>
+        <input id="otv" inputmode="decimal" placeholder="Örn: 0">
+      </div>
+      <div class="alan">
+        <label for="kdv">Katma değer vergisi (%)</label>
+        <input id="kdv" inputmode="decimal" placeholder="Örn: 20">
+      </div>
+    </div>
+  </section>
+
+  <section class="kart">
+    <h2>3. Sonuç</h2>
+    <div id="sonuc"></div>
+    <p class="not">
+      Gümrük vergisi ve kültür fonu gümrük kıymeti üzerinden hesaplanır. Damga vergisi sabit tutardır.
+      Bandrol, gümrük kıymeti + gümrük vergisi + kültür fonu + damga vergisi toplamı üzerinden hesaplanır.
+      ÖTV, bu toplama bandrol eklenerek bulunur. KDV, gümrük kıymeti ve önceden hesaplanan tüm vergilerin toplamı üzerinden hesaplanır.
+      Bu hesap eğitim amaçlıdır, uygulamada güncel mevzuatla kontrol edin.
+    </p>
+  </section>
+</main>
+
+<script>
+const DAMGA = 1605.80;
+const fmt = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tl = n => fmt.format(n) + " TL";
+const $ = id => document.getElementById(id);
+
+const faturaEl = $("fatura"), navlunEl = $("navlun"), sigortaEl = $("sigorta"), digerEl = $("diger");
+const navlunBtn = $("navlunBtn"), sigortaBtn = $("sigortaBtn");
+const gvEl = $("gv"), kfEl = $("kf"), bandEl = $("band"), otvEl = $("otv"), kdvEl = $("kdv");
+const sonucEl = $("sonuc");
+
+let navlunOto = false, sigortaOto = false;
+
+function sayi(v) {
+  const n = parseFloat(String(v).replace(",", "."));
+  return isNaN(n) ? 0 : n;
+}
+
+function otomatikGuncelle() {
+  const fatura = sayi(faturaEl.value);
+  if (navlunOto) navlunEl.value = (fatura * 0.10).toFixed(2);
+  if (sigortaOto) sigortaEl.value = (fatura * 0.03).toFixed(2);
+}
+
+function satir(ad, tutar, alt) {
+  return `<div class="satir"><div>${ad}${alt ? `<small>${alt}</small>` : ""}</div><div>${tl(tutar)}</div></div>`;
+}
+
+function hesapla() {
+  const fatura = sayi(faturaEl.value);
+  const navlun = sayi(navlunEl.value);
+  const sigorta = sayi(sigortaEl.value);
+  const diger = sayi(digerEl.value);
+
+  const K = fatura + navlun + sigorta + diger;
+
+  const gvO = sayi(gvEl.value), kfO = sayi(kfEl.value), bandO = sayi(bandEl.value);
+  const otvO = sayi(otvEl.value), kdvO = sayi(kdvEl.value);
+
+  const gv = K * gvO / 100;
+  const kf = K * kfO / 100;
+  const dv = DAMGA;
+  const band = (K + gv + kf + dv) * bandO / 100;
+  const otvMatrah = K + gv + kf + dv + band;
+  const otv = otvMatrah * otvO / 100;
+  const kdvMatrah = otvMatrah + otv;
+  const kdv = kdvMatrah * kdvO / 100;
+  const vergi = gv + kf + dv + band + otv + kdv;
+
+  sonucEl.innerHTML =
+    satir("Gümrük kıymeti", K, "Fatura + navlun + sigorta + diğer giderler") +
+    satir("Gümrük vergisi", gv, `Gümrük kıymeti × %${gvO}`) +
+    satir("Kültür fonu kesintisi", kf, `Gümrük kıymeti × %${kfO}`) +
+    satir("Damga vergisi", dv, "Sabit tutar") +
+    satir("TRT bandrol ücreti", band, `(Kıymet + GV + KF + DV) × %${bandO}`) +
+    satir("Özel tüketim vergisi", otv, `(Kıymet + GV + KF + DV + bandrol) × %${otvO}`) +
+    satir("Katma değer vergisi", kdv, `(Kıymet + tüm vergiler) × %${kdvO}`) +
+    `<div class="toplam">` +
+    satir("Toplam vergi yükü", vergi) +
+    satir("KDV dahil ithalat maliyeti", K + vergi, "Gümrük kıymeti + tüm vergiler") +
+    `</div>`;
+}
+
+navlunBtn.addEventListener("click", () => {
+  navlunOto = !navlunOto;
+  navlunBtn.classList.toggle("acik", navlunOto);
+  navlunEl.readOnly = navlunOto;
+  otomatikGuncelle();
+  hesapla();
+});
+
+sigortaBtn.addEventListener("click", () => {
+  sigortaOto = !sigortaOto;
+  sigortaBtn.classList.toggle("acik", sigortaOto);
+  sigortaEl.readOnly = sigortaOto;
+  otomatikGuncelle();
+  hesapla();
+});
+
+faturaEl.addEventListener("input", () => {
+  otomatikGuncelle();
+  hesapla();
+});
+
+document.querySelectorAll("input").forEach(i => {
+  if (i.id !== "fatura") i.addEventListener("input", hesapla);
+});
+
+hesapla();
+</script>
+</body>
+</html>
