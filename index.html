@@ -116,6 +116,8 @@ main.wrap{padding-top:16px;padding-bottom:16px}
   #temaBtn{grid-column:3;grid-row:1;padding:6px 10px;font-size:13px}
   .marka p{grid-column:1 / -1;grid-row:2;margin:0;font-size:12px;line-height:1.4}
 }
+.hesap-link{margin:0 0 12px}
+.hesap-link a{color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}  
 </style>
 </head>
 <body>
@@ -143,7 +145,8 @@ main.wrap{padding-top:16px;padding-bottom:16px}
 </div>
 
 <main class="wrap">
-  <div class="arama-satir">
+    <p class="hesap-link"><a href="hesaplama.html">İthalat vergisi hesaplama →</a></p>
+    <div class="arama-satir">
     <input id="ara" type="search" placeholder="Örneğin: 01, 87.03 ya da otomobil" autocomplete="off" autofocus>
     <div>
       <select id="fasilSec"></select>
