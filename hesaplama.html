@@ -51,13 +51,13 @@ input[readonly]{background:var(--panel);color:var(--muted)}
 
     <div class="alan">
       <label for="fatura">Eşyanın fatura bedeli (TL)</label>
-      <input id="fatura" inputmode="numeric">
+      <input id="fatura" inputmode="decimal">
     </div>
 
     <div class="alan">
       <label for="navlun">Navlun bedeli (TL)</label>
       <div class="giris">
-        <input id="navlun" inputmode="numeric">
+        <input id="navlun" inputmode="decimal">
         <button id="navlunBtn" class="oran-dugme" type="button">%10</button>
       </div>
     </div>
@@ -65,14 +65,14 @@ input[readonly]{background:var(--panel);color:var(--muted)}
     <div class="alan">
       <label for="sigorta">Sigorta bedeli (TL)</label>
       <div class="giris">
-        <input id="sigorta" inputmode="numeric">
+        <input id="sigorta" inputmode="decimal">
         <button id="sigortaBtn" class="oran-dugme" type="button">%3</button>
       </div>
     </div>
 
     <div class="alan">
       <label for="diger">Kanunen gümrük kıymetine ilave edilen diğer giderler (TL)</label>
-      <input id="diger" inputmode="numeric">
+      <input id="diger" inputmode="decimal">
     </div>
   </section>
 
@@ -132,12 +132,25 @@ const sonucEl = $("sonuc");
 let navlunOto = false, sigortaOto = false;
 
 function sayi(v) {
-  let s = String(v).trim().replace(/\s/g, "");
-  if (s.includes(",")) {
-    s = s.replace(/\./g, "").replace(",", ".");
-  }
+  const s = String(v).replace(/\./g, "").replace(",", ".");
   const n = parseFloat(s);
   return isNaN(n) ? 0 : n;
+}
+
+function bicimle(el) {
+  const ham = el.value.replace(/\./g, ",");
+  const virgul = ham.indexOf(",");
+  let tam = virgul === -1 ? ham : ham.slice(0, virgul);
+  let ondalik = virgul === -1 ? null : ham.slice(virgul + 1).replace(/\D/g, "").slice(0, 2);
+
+  tam = tam.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  const tamBicim = tam.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+  if (ondalik !== null) {
+    el.value = (tamBicim || "0") + "," + ondalik;
+  } else {
+    el.value = tamBicim;
+  }
 }
 
 function satir(ad, tutar, alt) {
@@ -202,16 +215,18 @@ sigortaBtn.addEventListener("click", () => {
 });
 
 faturaEl.addEventListener("input", () => {
+  bicimle(faturaEl);
   otomatikGuncelle();
   hesapla();
 });
 
-[navlunEl, sigortaEl, digerEl, gvEl, kfEl, bandEl, otvEl, kdvEl].forEach(i =>
-  i.addEventListener("input", hesapla)
-);
+navlunEl.addEventListener("input", () => { bicimle(navlunEl); hesapla(); });
+sigortaEl.addEventListener("input", () => { bicimle(sigortaEl); hesapla(); });
+digerEl.addEventListener("input", () => { bicimle(digerEl); hesapla(); });
+
+[gvEl, kfEl, bandEl, otvEl, kdvEl].forEach(i => i.addEventListener("input", hesapla));
 
 hesapla();
 </script>
-
 </body>
 </html>
