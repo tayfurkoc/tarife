@@ -115,7 +115,6 @@ input[readonly]{background:var(--panel);color:var(--muted)}
     </p>
   </section>
 </main>
-
 <script>
 const DAMGA = 1605.80;
 const fmt = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -130,18 +129,12 @@ const sonucEl = $("sonuc");
 let navlunOto = false, sigortaOto = false;
 
 function sayi(v) {
-  const t = String(v).replace(/\./g, "").replace(",", ".");
-  const n = parseFloat(t);
-  return isNaN(n) ? 0 : n;
-}
-
-function tutarFormatla(el) {
-  const rakam = el.value.replace(/\D/g, "");
-  if (!rakam) {
-    el.value = "";
-    return;
+  let s = String(v).trim().replace(/\s/g, "");
+  if (s.includes(",")) {
+    s = s.replace(/\./g, "").replace(",", ".");
   }
-  el.value = fmt.format(parseInt(rakam, 10) / 100);
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
 }
 
 function satir(ad, tutar, alt) {
@@ -206,29 +199,16 @@ sigortaBtn.addEventListener("click", () => {
 });
 
 faturaEl.addEventListener("input", () => {
-  tutarFormatla(faturaEl);
   otomatikGuncelle();
   hesapla();
 });
 
-navlunEl.addEventListener("input", () => {
-  tutarFormatla(navlunEl);
-  hesapla();
-});
-
-sigortaEl.addEventListener("input", () => {
-  tutarFormatla(sigortaEl);
-  hesapla();
-});
-
-digerEl.addEventListener("input", () => {
-  tutarFormatla(digerEl);
-  hesapla();
-});
-
-[gvEl, kfEl, bandEl, otvEl, kdvEl].forEach(i => i.addEventListener("input", hesapla));
+[navlunEl, sigortaEl, digerEl, gvEl, kfEl, bandEl, otvEl, kdvEl].forEach(i =>
+  i.addEventListener("input", hesapla)
+);
 
 hesapla();
 </script>
+
 </body>
 </html>
