@@ -138,29 +138,33 @@ function sayi(v) {
 }
 
 function bicimle(el) {
-  const ham = el.value.replace(/\./g, ",");
-  const virgul = ham.indexOf(",");
-  let tam = virgul === -1 ? ham : ham.slice(0, virgul);
-  let ondalik = virgul === -1 ? null : ham.slice(virgul + 1).replace(/\D/g, "").slice(0, 2);
+  let s = el.value.replace(/\./g, "");
+  const v = s.indexOf(",");
+  let tam = v === -1 ? s : s.slice(0, v);
+  const ondalik = v === -1 ? null : s.slice(v + 1).replace(/\D/g, "").slice(0, 2);
 
   tam = tam.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
   const tamBicim = tam.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-  if (ondalik !== null) {
-    el.value = (tamBicim || "0") + "," + ondalik;
-  } else {
-    el.value = tamBicim;
-  }
+  el.value = ondalik !== null ? (tamBicim || "0") + "," + ondalik : tamBicim;
 }
 
 function satir(ad, tutar, alt) {
   return `<div class="satir"><div>${ad}${alt ? `<small>${alt}</small>` : ""}</div><div>${tl(tutar)}</div></div>`;
 }
 
+function tutarYaz(n) {
+  const r = Math.round(n * 100) / 100;
+  const tam = Math.trunc(r);
+  const kurus = Math.round((r - tam) * 100);
+  const tamMetin = tam.toLocaleString("tr-TR");
+  return kurus === 0 ? tamMetin : tamMetin + "," + String(kurus).padStart(2, "0");
+}
+
 function otomatikGuncelle() {
   const fatura = sayi(faturaEl.value);
-  if (navlunOto) navlunEl.value = fmt.format(fatura * 0.10);
-  if (sigortaOto) sigortaEl.value = fmt.format(fatura * 0.03);
+  if (navlunOto) navlunEl.value = tutarYaz(fatura * 0.10);
+  if (sigortaOto) sigortaEl.value = tutarYaz(fatura * 0.03);
 }
 
 function hesapla() {
